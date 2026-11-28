@@ -2,13 +2,16 @@ import {
   ChevronLeft,
   ChevronRight,
   Grid2x2,
-  RotateCcw,
-  Undo2,
+  Maximize2,
+  Minimize2,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GyroController } from "@/components/GyroController";
 import { LevelPickerPanel } from "@/components/LevelPickerPanel";
-import { shouldInterceptActivationKey } from "@/components/watchDemoInteraction";
+import { WatchChassis } from "@/components/WatchChassis";
+import { shouldInterceptActivationKey, shouldPlayAimCue } from "@/components/watchDemoInteraction";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,18 +20,12 @@ import {
   snapVectorToDirection,
   tiltDiscrete,
 } from "@/game/engine";
-import {
-  ALL_LEVELS,
-  DIRECTION_ARROWS,
-  type Direction,
-  LEVEL_CHAPTERS,
-} from "@/game/levels";
+import { ALL_LEVELS, LEVEL_CHAPTERS, type Direction } from "@/game/levels";
 import { drawWatchBoard } from "@/game/renderer";
+import { cueForTilt, isSfxMuted, playSfx, setSfxMuted, unlockSfx } from "@/game/sfx";
 import { loadStoredProgress, saveStoredProgress } from "@/game/storage";
 import { cn } from "@/lib/utils";
 
-const BOARD_W = 420;
-const BOARD_H = 384;
 
 export function InteractiveWatchDemo() {
   const initialProgress = useMemo(() => loadStoredProgress(), []);
@@ -59,6 +56,9 @@ export function InteractiveWatchDemo() {
     );
   });
   const [isFocused, setIsFocused] = useState(false);
+  const [muted, setMuted] = useState(() => isSfxMuted());
+  const [systemFullscreen, setSystemFullscreen] = useState(false);
+  const [overlayOpen, setOverlayOpen] = useState(false);
 
   useEffect(() => {
     saveStoredProgress({ levelIdx, clearedIds });
@@ -68,6 +68,8 @@ export function InteractiveWatchDemo() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const timersRef = useRef<number[]>([]);
+  const aimRef = useRef<Direction | null>(null);
+  const expanded = systemFullscreen || overlayOpen;
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -90,6 +92,7 @@ export function InteractiveWatchDemo() {
       setHistory([]);
       setMoves(0);
       setAimDirection(null);
+      aimRef.current = null;
       setTiltVector({ x: 0, y: 0 });
       setBusy(false);
       setMode("playing");
@@ -105,6 +108,73 @@ export function InteractiveWatchDemo() {
   );
 
   useEffect(() => clearTimers, [clearTimers]);
+
+  const focusStage = useCallback(() => {
+    stageRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  const applyAim = useCallback((dir: Direction | null, vec: { x: number; y: number }) => {
+    if (shouldPlayAimCue(aimRef.current, dir)) playSfx("aim");
+    aimRef.current = dir;
+    setAimDirection(dir);
+    setTiltVector(vec);
+  }, []);
+
+  useEffect(() => {
+    const onChange = () => {
+      const active = document.fullscreenElement === stageRef.current;
+      setSystemFullscreen(active);
+      if (active) focusStage();
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, [focusStage]);
+
+  useEffect(() => {
+    if (!overlayOpen) return;
+    focusStage();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setOverlayOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [overlayOpen, focusStage]);
+
+  const toggleMuted = useCallback(() => {
+    unlockSfx();
+    setMuted((prev) => {
+      const next = !prev;
+      setSfxMuted(next);
+      return next;
+    });
+  }, []);
+
+  const enterExpanded = useCallback(() => {
+    unlockSfx();
+    focusStage();
+    const stage = stageRef.current;
+    if (!stage || typeof stage.requestFullscreen !== "function") {
+      setOverlayOpen(true);
+      return;
+    }
+    void stage.requestFullscreen().catch(() => {
+      setOverlayOpen(true);
+    });
+  }, [focusStage]);
+
+  const exitExpanded = useCallback(() => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+    }
+    setOverlayOpen(false);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -132,7 +202,9 @@ export function InteractiveWatchDemo() {
     setBuzz(false);
     setBanner(null);
     setAimDirection(null);
+    aimRef.current = null;
     setTiltVector({ x: 0, y: 0 });
+    playSfx("undo");
   }, [busy, history, clearTimers]);
 
   const executeShutter = useCallback(
@@ -140,10 +212,18 @@ export function InteractiveWatchDemo() {
       if (busy || mode !== "playing") return;
 
       const outcome = tiltDiscrete(parsed.level, gameState, dir);
+      const cue = cueForTilt({
+        moved: outcome.moved && outcome.frames.length > 0,
+        dead: outcome.dead,
+        win: outcome.win,
+        collectedKey: !gameState.hasKey && outcome.state.hasKey,
+      });
       setAimDirection(null);
+      aimRef.current = null;
       setTiltVector({ x: 0, y: 0 });
 
-      if (!outcome.moved || outcome.frames.length === 0) {
+      if (cue === "blocked") {
+        playSfx("blocked");
         flashBanner("被挡住了", 900);
         return;
       }
@@ -172,6 +252,7 @@ export function InteractiveWatchDemo() {
         if (outcome.dead) {
           setMode("dead");
           setBuzz(true);
+          playSfx("fall");
           setBanner("掉进洞了");
           const unbuzz = window.setTimeout(() => setBuzz(false), 450);
           timersRef.current.push(unbuzz);
@@ -180,6 +261,7 @@ export function InteractiveWatchDemo() {
 
         if (outcome.win) {
           setMode("won");
+          playSfx("win");
           setClearedIds((prev) =>
             prev.includes(spec.id) ? prev : [...prev, spec.id],
           );
@@ -194,6 +276,8 @@ export function InteractiveWatchDemo() {
             }, 950);
             timersRef.current.push(nextId);
           }
+        } else {
+          playSfx(cue);
         }
       }, outcome.frames.length * frameMs + 20);
       timersRef.current.push(finishId);
@@ -236,8 +320,7 @@ export function InteractiveWatchDemo() {
           down: { x: 0, y: 0.8 },
           left: { x: -0.8, y: 0 },
         };
-        setAimDirection(mapped);
-        setTiltVector(vec[mapped]);
+        applyAim(mapped, vec[mapped]);
         return;
       }
 
@@ -257,7 +340,7 @@ export function InteractiveWatchDemo() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isFocused, aimDirection, busy, mode, executeShutter, handleUndo]);
+  }, [isFocused, aimDirection, busy, mode, executeShutter, handleUndo, applyAim]);
 
   const handleBoardPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     stageRef.current?.focus({ preventScroll: true });
@@ -310,16 +393,20 @@ export function InteractiveWatchDemo() {
           setIsFocused(false);
         }
       }}
-      onPointerDown={() => stageRef.current?.focus({ preventScroll: true })}
+      onPointerDown={() => {
+        unlockSfx();
+        focusStage();
+      }}
       className={cn(
         "relative rounded-[36px] border bg-white/90 p-6 backdrop-blur-md transition-all duration-200 outline-none sm:p-9",
-        isFocused
-          ? "border-[#e7c27a] ring-4 ring-[#e7c27a]/22 shadow-[0_24px_70px_rgba(207,163,79,0.16)]"
-          : "border-black/8 shadow-[0_24px_70px_rgba(0,0,0,0.07)]",
+        expanded && "fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden rounded-none bg-[#e7e5e0] p-4 shadow-none ring-0 sm:p-6",
+        !expanded &&
+          (isFocused
+            ? "border-[#e7c27a] ring-4 ring-[#e7c27a]/22 shadow-[0_24px_70px_rgba(207,163,79,0.16)]"
+            : "border-black/8 shadow-[0_24px_70px_rgba(0,0,0,0.07)]"),
       )}
     >
-      {/* Top Level Bar (all 100 levels) */}
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-5">
+      <div className={cn("mb-7 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-5", expanded && "mb-4")}>
         <div className="flex items-center gap-2.5">
           <Badge variant="gold">实机同款 {ALL_LEVELS.length} 关</Badge>
           <span className="text-sm font-semibold text-foreground">
@@ -356,183 +443,80 @@ export function InteractiveWatchDemo() {
           >
             <ChevronRight className="h-3.5 w-3.5" />
           </Button>
+          <Button
+            variant={muted ? "outline" : "dark"}
+            size="sm"
+            onClick={toggleMuted}
+            aria-label={muted ? "打开声音" : "关闭声音"}
+            aria-pressed={!muted}
+          >
+            {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={expanded ? exitExpanded : enterExpanded}
+            aria-label={expanded ? "退出全屏" : "全屏游玩"}
+          >
+            {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            <span>{expanded ? "退出" : "全屏游玩"}</span>
+          </Button>
         </div>
       </div>
 
       {/* Collapsible Chapter-Tabbed 100-level Grid Picker */}
       {pickerOpen && (
-        <LevelPickerPanel
-          levels={ALL_LEVELS}
-          chapters={LEVEL_CHAPTERS}
-          activeChapterId={activeChapterId}
-          levelIdx={levelIdx}
-          clearedIds={clearedIds}
-          onSelectChapter={setActiveChapterId}
-          onSelectLevel={loadLevel}
-        />
+        <div className="shrink-0">
+          <LevelPickerPanel
+            levels={ALL_LEVELS}
+            chapters={LEVEL_CHAPTERS}
+            activeChapterId={activeChapterId}
+            levelIdx={levelIdx}
+            clearedIds={clearedIds}
+            onSelectChapter={setActiveChapterId}
+            onSelectLevel={loadLevel}
+          />
+        </div>
       )}
 
       {/* Main Stage: Authentic Apple Watch UI on left, Gyroscope Controller on right */}
-      <div className="flex flex-col items-center justify-center gap-9 lg:flex-row lg:items-center lg:gap-12">
-        {/* Large Apple Watch Hardware Chassis */}
-        <div
-          className="relative flex items-center justify-center"
-          style={{ perspective: "900px" }}
-        >
-          <div className="pointer-events-none absolute -bottom-7 h-10 w-64 rounded-full bg-black/18 blur-2xl" />
-
-          <div
-            className={cn(
-              "relative transition-transform duration-200 ease-out",
-              buzz && "animate-watch-buzz",
-            )}
-            style={{
-              transform: `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
-              transformStyle: "preserve-3d",
-            }}
-          >
-            {/* Outer Metallic Case */}
-            <div
-              className={cn(
-                "relative h-[404px] w-[328px] rounded-[78px] bg-gradient-to-br from-[#e7e5e0] via-[#a7a39b] to-[#43403c] p-[15px] transition-shadow duration-200 sm:h-[432px] sm:w-[352px] sm:rounded-[84px] sm:p-[17px]",
-                isFocused
-                  ? "ring-2 ring-[#e7c27a]/80 shadow-[0_32px_64px_rgba(207,163,79,0.28),inset_0_2px_1px_rgba(255,255,255,0.85),inset_0_-8px_18px_rgba(0,0,0,0.3)]"
-                  : "shadow-[0_32px_64px_rgba(0,0,0,0.28),inset_0_2px_1px_rgba(255,255,255,0.85),inset_0_-8px_18px_rgba(0,0,0,0.3)]",
-              )}
-            >
-              {/* Inner watchOS Screen matching GameView.swift */}
-              <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[62px] bg-[#14110e] px-3 pt-4 pb-4 shadow-[inset_0_0_0_2.5px_#0b0a09] select-none sm:rounded-[66px] sm:px-3.5 sm:pt-4.5 sm:pb-4.5">
-                {/* watchOS Header Bar (mirrors GameView.headerBar) */}
-                <div className="flex items-center justify-between px-2 pb-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setPickerOpen((v) => !v)}
-                    className="flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 transition-colors hover:bg-white/15 cursor-pointer"
-                  >
-                    <span className="text-xs font-bold text-[#e7c27a]">
-                      {spec.id}
-                    </span>
-                    <span className="max-w-[110px] truncate text-[12px] font-medium text-white/90">
-                      {spec.name}
-                    </span>
-                  </button>
-
-                  <span
-                    className={cn(
-                      "font-mono text-xs font-semibold",
-                      moves <= spec.par ? "text-[#e7c27a]" : "text-white/50",
-                    )}
-                  >
-                    {moves}/{spec.par}
-                  </span>
-                </div>
-
-                {/* watchOS Board Area (mirrors BoardCanvasView.swift) */}
-                <div
-                  onPointerDown={handleBoardPointerDown}
-                  onPointerUp={handleBoardPointerUp}
-                  className="relative flex flex-1 items-center justify-center cursor-pointer touch-none"
-                >
-                  <canvas
-                    ref={canvasRef}
-                    width={BOARD_W}
-                    height={BOARD_H}
-                    className="block h-full w-full object-contain"
-                  />
-
-                  {banner && (
-                    <div className="pointer-events-none absolute rounded-full bg-[#e7c27a]/95 px-3.5 py-1 text-xs font-semibold text-[#1a140d] shadow-md">
-                      {banner}
-                    </div>
-                  )}
-                </div>
-
-                {/* watchOS Footer Bar (mirrors GameView.footerBar) */}
-                <div className="flex items-center gap-1.5 px-2 pt-1.5">
-                  <button
-                    type="button"
-                    onClick={handleUndo}
-                    disabled={busy || history.length === 0}
-                    aria-label="退一步"
-                    className={cn(
-                      "flex h-8 w-10 items-center justify-center rounded-full transition-colors cursor-pointer",
-                      history.length > 0
-                        ? "bg-white/14 text-white hover:bg-white/22"
-                        : "bg-white/5 text-white/30 cursor-not-allowed",
-                    )}
-                  >
-                    <Undo2 className="h-3.5 w-3.5" />
-                  </button>
-
-                  {mode === "dead" ? (
-                    <button
-                      type="button"
-                      onClick={handleUndo}
-                      className="flex h-8 flex-1 items-center justify-center rounded-full bg-[#e7c27a] text-xs font-bold text-[#1a140d] transition-opacity hover:opacity-90 cursor-pointer"
-                    >
-                      退一步
-                    </button>
-                  ) : aimDirection && mode === "playing" ? (
-                    <button
-                      type="button"
-                      onClick={() => executeShutter(aimDirection)}
-                      className="flex h-8 flex-1 items-center justify-center rounded-full bg-[#e7c27a] text-xs font-bold text-[#1a140d] transition-opacity hover:opacity-90 cursor-pointer"
-                    >
-                      {DIRECTION_ARROWS[aimDirection]} 落下
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => flashBanner("拖动右侧陀螺或直接滑动表盘", 1200)}
-                      className="flex h-8 flex-1 items-center justify-center rounded-full bg-white/8 text-[11px] font-medium text-white/72 transition-colors hover:bg-white/14 cursor-pointer"
-                    >
-                      倾腕/滑动
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => loadLevel(levelIdx)}
-                    disabled={busy}
-                    aria-label="重来"
-                    className="flex h-8 w-10 items-center justify-center rounded-full bg-white/14 text-white transition-colors hover:bg-white/22 cursor-pointer"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                {/* Subtle sapphire glass specular highlight */}
-                <div className="pointer-events-none absolute inset-0 rounded-[62px] bg-gradient-to-tr from-transparent via-white/[0.02] to-white/[0.07] sm:rounded-[66px]" />
-              </div>
-
-              {/* Digital Crown */}
-              <div
-                aria-hidden="true"
-                className="absolute -right-[14px] top-[90px] h-[80px] w-[16px] rounded-r-[6px] border border-black/20 shadow-[inset_-2px_0_3px_rgba(0,0,0,0.35),2px_4px_10px_rgba(0,0,0,0.2)]"
-                style={{
-                  background:
-                    "repeating-linear-gradient(to bottom, #f5f2ec 0 3px, #8c877f 3px 5px)",
-                }}
-              />
-
-              {/* Side Button */}
-              <div
-                aria-hidden="true"
-                className="absolute -right-[10px] top-[200px] h-[54px] w-[11px] rounded-r-[5px] bg-gradient-to-b from-[#d8d3ca] to-[#746f68] shadow-[2px_3px_8px_rgba(0,0,0,0.2)]"
-              />
-            </div>
-          </div>
-        </div>
+      <div className={cn(
+        "flex flex-col items-center justify-center gap-9 lg:flex-row lg:items-center lg:gap-12",
+        expanded && "min-h-0 flex-1 items-stretch gap-6 lg:items-stretch lg:gap-10",
+      )}>
+        <WatchChassis
+          expanded={expanded}
+          buzz={buzz}
+          rotateX={rotateX}
+          rotateY={rotateY}
+          isFocused={isFocused}
+          spec={spec}
+          moves={moves}
+          banner={banner}
+          mode={mode}
+          aimDirection={aimDirection}
+          busy={busy}
+          canUndo={history.length > 0}
+          canvasRef={canvasRef}
+          onTogglePicker={() => setPickerOpen((v) => !v)}
+          onBoardPointerDown={handleBoardPointerDown}
+          onBoardPointerUp={handleBoardPointerUp}
+          onUndo={handleUndo}
+          onShutter={executeShutter}
+          onRestart={() => loadLevel(levelIdx)}
+          onHint={() => flashBanner("拖动右侧陀螺或直接滑动表盘", 1200)}
+        />
 
         {/* Right Side: Tactile Gyroscope Controller */}
-        <div className="flex w-full max-w-[300px] flex-col items-center">
+        <div className={cn(
+          "w-full max-w-[300px]",
+          expanded && "shrink-0 lg:self-center max-lg:h-[210px] max-lg:overflow-hidden",
+        )}>
+          <div className={cn("flex flex-col items-center", expanded && "max-lg:origin-top max-lg:scale-[0.7]")}>
           <GyroController
             aimDirection={aimDirection}
             disabled={busy || mode !== "playing"}
-            onAimChange={(dir, vec) => {
-              setAimDirection(dir);
-              setTiltVector(vec);
-            }}
+            onAimChange={applyAim}
             onTrigger={executeShutter}
           />
 
@@ -541,6 +525,7 @@ export function InteractiveWatchDemo() {
             onClick={() => stageRef.current?.focus({ preventScroll: true })}
             className={cn(
               "mt-5 w-full rounded-2xl border px-4 py-3.5 text-left text-xs leading-6 transition-all cursor-pointer",
+              expanded && "max-lg:hidden",
               isFocused
                 ? "border-[#e7c27a]/80 bg-[#fbf6ea] text-[#5c4418] shadow-[0_6px_18px_rgba(231,194,122,0.22)]"
                 : "border-border/80 bg-[#f5f5f7] text-muted-foreground hover:border-[#e7c27a]/45",
@@ -563,6 +548,7 @@ export function InteractiveWatchDemo() {
               聚焦时可直接在表盘上滑动（Swipe）操作，也支持键盘 ↑ ↓ ← → 方向键瞄准、空格键落下。
             </p>
           </button>
+          </div>
         </div>
       </div>
     </div>

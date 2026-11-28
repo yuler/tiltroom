@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   resolvePointerRelease,
   shouldInterceptActivationKey,
+  shouldPlayAimCue,
 } from "./watchDemoInteraction";
 
 describe("GyroController pointer release & cancel", () => {
@@ -75,5 +76,18 @@ describe("InteractiveWatchDemo Space/Enter keyboard interception", () => {
     expect(shouldInterceptActivationKey(stageDiv)).toBe(true);
     expect(shouldInterceptActivationKey(boardCanvas)).toBe(true);
     expect(shouldInterceptActivationKey(null)).toBe(true);
+  });
+});
+
+describe("aim cue", () => {
+  it("plays when the snapped direction changes", () => {
+    expect(shouldPlayAimCue(null, "right")).toBe(true);
+    expect(shouldPlayAimCue("left", "right")).toBe(true);
+  });
+
+  it("stays quiet while dragging the same direction or clearing aim", () => {
+    expect(shouldPlayAimCue("right", "right")).toBe(false);
+    expect(shouldPlayAimCue("right", null)).toBe(false);
+    expect(shouldPlayAimCue(null, null)).toBe(false);
   });
 });
