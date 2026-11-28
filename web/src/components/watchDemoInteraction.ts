@@ -1,5 +1,12 @@
 import type { Direction } from "@/game/levels";
 
+export function shouldPlayAimCue(
+  previous: Direction | null,
+  next: Direction | null,
+): boolean {
+  return next !== null && next !== previous;
+}
+
 export type PointerReleaseOutcome =
   | { action: "trigger"; dir: Direction }
   | { action: "reset" };
