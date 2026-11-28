@@ -2,8 +2,9 @@ import XCTest
 @testable import Tiltroom
 
 final class PuzzleEngineTests: XCTestCase {
-    func testAll30LevelsSolveAtExactPar() {
-        XCTAssertEqual(LevelCatalog.all.count, 30)
+    func testAll100LevelsSolveAtExactPar() {
+        XCTAssertEqual(LevelCatalog.all.count, 100)
+        XCTAssertEqual(LevelCatalog.chapters.count, 5)
         for spec in LevelCatalog.all {
             XCTAssertEqual(
                 spec.solution.count,

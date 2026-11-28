@@ -15,5 +15,5 @@ export const APP_META = {
   ascAppId: "6839532584",
   platform: "Apple Watch 独立应用（Watch-only）",
   watchOsMin: "watchOS 10.0 及以上",
-  totalLevels: 30,
+  totalLevels: 100,
 } as const;
