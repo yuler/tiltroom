@@ -359,7 +359,7 @@ export function LandingPage() {
                   </p>
                   <h3 className="mt-2 text-base font-bold">手工打磨解谜关卡</h3>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    从 1 步直走入门到 14 步多箱联动的烧脑谜题，每关均设有最佳步数（Par）挑战。
+                    从 1 步直走入门到 30 步多箱联动的烧脑谜题，每关均设有最佳步数（Par）挑战。
                   </p>
                 </CardContent>
               </Card>

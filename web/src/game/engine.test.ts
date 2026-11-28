@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { parseLevel, snapVectorToDirection, tiltDiscrete } from "./engine";
-import { ALL_LEVELS } from "./levels";
+import { ALL_LEVELS, LEVEL_CHAPTERS } from "./levels";
 
 describe("tiltDiscrete 4-way gravity engine", () => {
-  it("solves all 30 watchOS levels with their official par solutions", () => {
-    expect(ALL_LEVELS).toHaveLength(30);
+  it("solves all 100 watchOS levels with their official par solutions", () => {
+    expect(ALL_LEVELS).toHaveLength(100);
+    expect(LEVEL_CHAPTERS).toHaveLength(5);
 
     for (const spec of ALL_LEVELS) {
       const { level, initialState } = parseLevel(spec);
@@ -13,11 +14,12 @@ describe("tiltDiscrete 4-way gravity engine", () => {
 
       expect(spec.solution.length).toBe(spec.par);
 
-      for (const dir of spec.solution) {
-        const result = tiltDiscrete(level, current, dir);
+      for (let i = 0; i < spec.solution.length; i++) {
+        const result = tiltDiscrete(level, current, spec.solution[i]);
         expect(result.dead).toBe(false);
         current = result.state;
         if (result.win) {
+          expect(i).toBe(spec.solution.length - 1);
           won = true;
           break;
         }

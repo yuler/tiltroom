@@ -1,0 +1,537 @@
+[
+  {
+    "id": 21,
+    "name": "让开",
+    "par": 6,
+    "grid": [
+      "########",
+      "#...C.M#",
+      "#K..H..#",
+      "#..#..D#",
+      "#......#",
+      "########"
+    ],
+    "solution": [
+      "down",
+      "up",
+      "left",
+      "down",
+      "right",
+      "up"
+    ]
+  },
+  {
+    "id": 22,
+    "name": "七步",
+    "par": 7,
+    "grid": [
+      "######",
+      "#D#..#",
+      "#CK.H#",
+      "#..M.#",
+      "##.#.#",
+      "######"
+    ],
+    "solution": [
+      "down",
+      "left",
+      "down",
+      "right",
+      "up",
+      "left",
+      "up"
+    ]
+  },
+  {
+    "id": 23,
+    "name": "箱子先走",
+    "par": 8,
+    "grid": [
+      "########",
+      "#M..C..#",
+      "#.##.H.#",
+      "#..K...#",
+      "#.....D#",
+      "########"
+    ],
+    "solution": [
+      "down",
+      "right",
+      "up",
+      "right",
+      "down",
+      "left",
+      "down",
+      "right"
+    ]
+  },
+  {
+    "id": 24,
+    "name": "再送一次",
+    "par": 8,
+    "grid": [
+      "########",
+      "#C.K#..#",
+      "#..DC.##",
+      "#....M##",
+      "###H..##",
+      "########"
+    ],
+    "solution": [
+      "left",
+      "down",
+      "right",
+      "down",
+      "left",
+      "up",
+      "right",
+      "down"
+    ]
+  },
+  {
+    "id": 25,
+    "name": "箱子两次",
+    "par": 9,
+    "grid": [
+      "#######",
+      "#M..C.#",
+      "#..H..#",
+      "#K.#.D#",
+      "#######"
+    ],
+    "solution": [
+      "right",
+      "down",
+      "left",
+      "up",
+      "left",
+      "down",
+      "up",
+      "right",
+      "down"
+    ]
+  },
+  {
+    "id": 26,
+    "name": "九步",
+    "par": 9,
+    "grid": [
+      "######",
+      "#C.K.#",
+      "#CH.##",
+      "#.##D#",
+      "#..M.#",
+      "######"
+    ],
+    "solution": [
+      "left",
+      "up",
+      "right",
+      "up",
+      "right",
+      "left",
+      "down",
+      "right",
+      "up"
+    ]
+  },
+  {
+    "id": 27,
+    "name": "十步",
+    "par": 10,
+    "grid": [
+      "#######",
+      "#...M.#",
+      "#.#...#",
+      "#..##.#",
+      "#...H.#",
+      "#CKD#.#",
+      "#######"
+    ],
+    "solution": [
+      "up",
+      "right",
+      "down",
+      "right",
+      "down",
+      "left",
+      "up",
+      "left",
+      "down",
+      "right"
+    ]
+  },
+  {
+    "id": 28,
+    "name": "十一",
+    "par": 11,
+    "grid": [
+      "#######",
+      "#KC.#D#",
+      "###..M#",
+      "#.....#",
+      "#H..#.#",
+      "#.....#",
+      "#######"
+    ],
+    "solution": [
+      "right",
+      "down",
+      "right",
+      "up",
+      "left",
+      "up",
+      "left",
+      "right",
+      "down",
+      "right",
+      "up"
+    ]
+  },
+  {
+    "id": 29,
+    "name": "十二",
+    "par": 12,
+    "grid": [
+      "########",
+      "#.#C...#",
+      "#....#.#",
+      "#...DKC#",
+      "#M#.H#.#",
+      "########"
+    ],
+    "solution": [
+      "up",
+      "left",
+      "down",
+      "left",
+      "up",
+      "right",
+      "up",
+      "right",
+      "down",
+      "right",
+      "down",
+      "left"
+    ]
+  },
+  {
+    "id": 30,
+    "name": "十四",
+    "par": 14,
+    "grid": [
+      "######",
+      "#D.HM#",
+      "#K...#",
+      "#C.#.#",
+      "#.C#.#",
+      "######"
+    ],
+    "solution": [
+      "right",
+      "down",
+      "left",
+      "up",
+      "right",
+      "down",
+      "left",
+      "up",
+      "right",
+      "down",
+      "right",
+      "up",
+      "left",
+      "up"
+    ]
+  },
+  {
+    "id": 31,
+    "name": "双箱借力",
+    "par": 12,
+    "grid": [
+      "#######",
+      "#..#D.#",
+      "###.H.#",
+      "#.C#K.#",
+      "#M.C..#",
+      "#######"
+    ],
+    "solution": [
+      "left",
+      "up",
+      "right",
+      "down",
+      "right",
+      "up",
+      "right",
+      "down",
+      "left",
+      "right",
+      "up",
+      "left"
+    ]
+  },
+  {
+    "id": 32,
+    "name": "斜角卡位",
+    "par": 12,
+    "grid": [
+      "#######",
+      "#.M.H##",
+      "#.C...#",
+      "##.#KH#",
+      "#..C.D#",
+      "#######"
+    ],
+    "solution": [
+      "down",
+      "right",
+      "down",
+      "left",
+      "up",
+      "left",
+      "up",
+      "right",
+      "down",
+      "up",
+      "down",
+      "right"
+    ]
+  },
+  {
+    "id": 33,
+    "name": "借墙转身",
+    "par": 13,
+    "grid": [
+      "########",
+      "#.C..H##",
+      "#K#M...#",
+      "##...#D#",
+      "#.....C#",
+      "########"
+    ],
+    "solution": [
+      "right",
+      "left",
+      "up",
+      "left",
+      "down",
+      "right",
+      "up",
+      "left",
+      "up",
+      "right",
+      "down",
+      "right",
+      "down"
+    ]
+  },
+  {
+    "id": 34,
+    "name": "双坑之间",
+    "par": 13,
+    "grid": [
+      "########",
+      "#.#..HK#",
+      "#.M.C..#",
+      "#D..#..#",
+      "##C#.H.#",
+      "########"
+    ],
+    "solution": [
+      "left",
+      "up",
+      "left",
+      "down",
+      "right",
+      "up",
+      "right",
+      "down",
+      "right",
+      "up",
+      "down",
+      "left",
+      "down"
+    ]
+  },
+  {
+    "id": 35,
+    "name": "折返取钥",
+    "par": 13,
+    "grid": [
+      "#######",
+      "#D#H#M#",
+      "#.#K..#",
+      "#.#...#",
+      "#C..C.#",
+      "#...H##",
+      "#######"
+    ],
+    "solution": [
+      "left",
+      "down",
+      "left",
+      "up",
+      "right",
+      "down",
+      "right",
+      "up",
+      "left",
+      "right",
+      "down",
+      "left",
+      "up"
+    ]
+  },
+  {
+    "id": 36,
+    "name": "一箱垫路",
+    "par": 14,
+    "grid": [
+      "########",
+      "##.C.HH#",
+      "#..C#..#",
+      "#.....M#",
+      "#DK#...#",
+      "########"
+    ],
+    "solution": [
+      "right",
+      "down",
+      "right",
+      "up",
+      "down",
+      "left",
+      "up",
+      "left",
+      "up",
+      "right",
+      "up",
+      "left",
+      "down",
+      "left"
+    ]
+  },
+  {
+    "id": 37,
+    "name": "隔洞相望",
+    "par": 14,
+    "grid": [
+      "########",
+      "#..#...#",
+      "#MC#C..#",
+      "#....#.#",
+      "##...H.#",
+      "#D.HK.##",
+      "########"
+    ],
+    "solution": [
+      "right",
+      "down",
+      "right",
+      "down",
+      "up",
+      "right",
+      "down",
+      "right",
+      "up",
+      "left",
+      "down",
+      "left",
+      "down",
+      "left"
+    ]
+  },
+  {
+    "id": 38,
+    "name": "回马一枪",
+    "par": 14,
+    "grid": [
+      "########",
+      "#......#",
+      "#..DC..#",
+      "#.H#.K##",
+      "#C##...#",
+      "#.M.H.##",
+      "########"
+    ],
+    "solution": [
+      "left",
+      "down",
+      "up",
+      "right",
+      "up",
+      "right",
+      "down",
+      "up",
+      "left",
+      "down",
+      "up",
+      "right",
+      "down",
+      "left"
+    ]
+  },
+  {
+    "id": 39,
+    "name": "窄道让位",
+    "par": 15,
+    "grid": [
+      "########",
+      "#...HH.#",
+      "#....K.#",
+      "#...M###",
+      "##C....#",
+      "##..#DC#",
+      "########"
+    ],
+    "solution": [
+      "down",
+      "left",
+      "up",
+      "left",
+      "down",
+      "right",
+      "up",
+      "down",
+      "left",
+      "down",
+      "right",
+      "down",
+      "right",
+      "down",
+      "left"
+    ]
+  },
+  {
+    "id": 40,
+    "name": "双箱合围",
+    "par": 15,
+    "grid": [
+      "########",
+      "#..H..M#",
+      "#.H#..##",
+      "#.C..###",
+      "#D.....#",
+      "#.CK#..#",
+      "########"
+    ],
+    "solution": [
+      "down",
+      "right",
+      "up",
+      "right",
+      "up",
+      "left",
+      "up",
+      "down",
+      "right",
+      "down",
+      "left",
+      "down",
+      "right",
+      "left",
+      "up"
+    ]
+  }
+]

@@ -1,5 +1,4 @@
 import {
-  Check,
   ChevronLeft,
   ChevronRight,
   Grid2x2,
@@ -8,6 +7,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GyroController } from "@/components/GyroController";
+import { LevelPickerPanel } from "@/components/LevelPickerPanel";
 import { shouldInterceptActivationKey } from "@/components/watchDemoInteraction";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,12 @@ import {
   snapVectorToDirection,
   tiltDiscrete,
 } from "@/game/engine";
-import { ALL_LEVELS, DIRECTION_ARROWS, type Direction } from "@/game/levels";
+import {
+  ALL_LEVELS,
+  DIRECTION_ARROWS,
+  type Direction,
+  LEVEL_CHAPTERS,
+} from "@/game/levels";
 import { drawWatchBoard } from "@/game/renderer";
 import { loadStoredProgress, saveStoredProgress } from "@/game/storage";
 import { cn } from "@/lib/utils";
@@ -45,6 +50,14 @@ export function InteractiveWatchDemo() {
   const [banner, setBanner] = useState<string | null>(null);
   const [clearedIds, setClearedIds] = useState<number[]>(initialProgress.clearedIds);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [activeChapterId, setActiveChapterId] = useState<number>(() => {
+    const startSpec = ALL_LEVELS[initialProgress.levelIdx];
+    return (
+      LEVEL_CHAPTERS.find(
+        (ch) => startSpec.id >= ch.startId && startSpec.id <= ch.endId,
+      )?.id ?? LEVEL_CHAPTERS[0].id
+    );
+  });
   const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
@@ -83,6 +96,10 @@ export function InteractiveWatchDemo() {
       setBuzz(false);
       setBanner(null);
       setPickerOpen(false);
+      const nextChapter = LEVEL_CHAPTERS.find(
+        (ch) => target.id >= ch.startId && target.id <= ch.endId,
+      );
+      if (nextChapter) setActiveChapterId(nextChapter.id);
     },
     [clearTimers],
   );
@@ -166,7 +183,11 @@ export function InteractiveWatchDemo() {
           setClearedIds((prev) =>
             prev.includes(spec.id) ? prev : [...prev, spec.id],
           );
-          setBanner(levelIdx < ALL_LEVELS.length - 1 ? "过关！" : "全部 30 关通关！");
+          setBanner(
+            levelIdx < ALL_LEVELS.length - 1
+              ? "过关！"
+              : `全部 ${ALL_LEVELS.length} 关通关！`,
+          );
           if (levelIdx < ALL_LEVELS.length - 1) {
             const nextId = window.setTimeout(() => {
               loadLevel(levelIdx + 1);
@@ -297,10 +318,10 @@ export function InteractiveWatchDemo() {
           : "border-black/8 shadow-[0_24px_70px_rgba(0,0,0,0.07)]",
       )}
     >
-      {/* Top Level Bar (all 30 levels) */}
+      {/* Top Level Bar (all 100 levels) */}
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-5">
         <div className="flex items-center gap-2.5">
-          <Badge variant="gold">实机同款 30 关</Badge>
+          <Badge variant="gold">实机同款 {ALL_LEVELS.length} 关</Badge>
           <span className="text-sm font-semibold text-foreground">
             第 {spec.id} / {ALL_LEVELS.length} 关 · {spec.name}
           </span>
@@ -322,7 +343,9 @@ export function InteractiveWatchDemo() {
             onClick={() => setPickerOpen((v) => !v)}
           >
             <Grid2x2 className="h-3.5 w-3.5" />
-            <span>全部 30 关 ({clearedIds.length}/30)</span>
+            <span>
+              全部 {ALL_LEVELS.length} 关 ({clearedIds.length}/{ALL_LEVELS.length})
+            </span>
           </Button>
           <Button
             variant="outline"
@@ -336,35 +359,17 @@ export function InteractiveWatchDemo() {
         </div>
       </div>
 
-      {/* Collapsible 30-level Grid Picker */}
+      {/* Collapsible Chapter-Tabbed 100-level Grid Picker */}
       {pickerOpen && (
-        <div className="mb-7 rounded-2xl border border-border/80 bg-[#f5f5f7] p-4">
-          <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-10">
-            {ALL_LEVELS.map((lv, idx) => {
-              const isActive = idx === levelIdx;
-              const isCleared = clearedIds.includes(lv.id);
-              return (
-                <button
-                  key={lv.id}
-                  type="button"
-                  onClick={() => loadLevel(idx)}
-                  title={`第 ${lv.id} 关 · ${lv.name}（标准 ${lv.par} 步）`}
-                  className={cn(
-                    "flex h-9 items-center justify-center gap-0.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-                    isActive
-                      ? "bg-[#14110e] text-[#e7c27a] shadow-xs"
-                      : isCleared
-                        ? "bg-[#e7c27a]/25 text-[#7c5c1f] hover:bg-[#e7c27a]/40"
-                        : "bg-white text-muted-foreground hover:bg-black/5 hover:text-foreground",
-                  )}
-                >
-                  {isCleared && !isActive && <Check className="h-3 w-3" />}
-                  <span>{lv.id}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <LevelPickerPanel
+          levels={ALL_LEVELS}
+          chapters={LEVEL_CHAPTERS}
+          activeChapterId={activeChapterId}
+          levelIdx={levelIdx}
+          clearedIds={clearedIds}
+          onSelectChapter={setActiveChapterId}
+          onSelectLevel={loadLevel}
+        />
       )}
 
       {/* Main Stage: Authentic Apple Watch UI on left, Gyroscope Controller on right */}
