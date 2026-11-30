@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
+import { useI18n } from "@/i18n";
 
 interface TestFlightQrProps {
   url: string;
@@ -7,6 +8,7 @@ interface TestFlightQrProps {
 }
 
 export function TestFlightQr({ url, size = 156 }: TestFlightQrProps) {
+  const { t } = useI18n();
   const [dataUrl, setDataUrl] = useState<string>("");
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function TestFlightQr({ url, size = 156 }: TestFlightQrProps) {
       {dataUrl ? (
         <img
           src={dataUrl}
-          alt="TestFlight 安装二维码"
+          alt={t.qr.alt}
           width={size}
           height={size}
           className="rounded-xl"
@@ -45,11 +47,11 @@ export function TestFlightQr({ url, size = 156 }: TestFlightQrProps) {
           style={{ width: size, height: size }}
           className="flex items-center justify-center rounded-xl bg-muted text-xs text-muted-foreground"
         >
-          生成二维码中...
+          {t.qr.loading}
         </div>
       )}
       <span className="mt-2.5 text-xs font-medium text-muted-foreground">
-        用 iPhone 相机扫码直达 TestFlight
+        {t.qr.caption}
       </span>
     </div>
   );

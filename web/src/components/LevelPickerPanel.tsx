@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import type { LevelChapter, LevelSpec } from "@/game/levels";
+import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 interface LevelPickerPanelProps {
@@ -23,6 +24,7 @@ export function LevelPickerPanel({
   onSelectChapter,
   onSelectLevel,
 }: LevelPickerPanelProps) {
+  const { locale, t } = useI18n();
   const activeChapter =
     chapters.find((ch) => ch.id === activeChapterId) ?? chapters[0];
   const chapterLevels = levels
@@ -58,7 +60,7 @@ export function LevelPickerPanel({
               )}
             >
               <span>
-                {ch.title} {ch.startId}–{ch.endId}
+                {ch.titles[locale]} {ch.startId}–{ch.endId}
               </span>
               <span
                 className={cn(
@@ -82,7 +84,7 @@ export function LevelPickerPanel({
               key={lv.id}
               type="button"
               onClick={() => onSelectLevel(idx)}
-              title={`第 ${lv.id} 关 · ${lv.name}（标准 ${lv.par} 步）`}
+              title={t.demo.picker.levelTitle(lv.id, lv.names[locale], lv.par)}
               className={cn(
                 "flex h-9 items-center justify-center gap-0.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
                 isActive

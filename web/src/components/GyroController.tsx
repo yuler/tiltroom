@@ -2,7 +2,8 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { useRef, useState } from "react";
 import { resolvePointerRelease } from "@/components/watchDemoInteraction";
 import { snapVectorToDirection } from "@/game/engine";
-import { DIRECTION_LABELS, type Direction } from "@/game/levels";
+import type { Direction } from "@/game/levels";
+import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 interface GyroControllerProps {
@@ -49,6 +50,8 @@ export function GyroController({
   onAimChange,
   onTrigger,
 }: GyroControllerProps) {
+  const { t } = useI18n();
+  const gyroCopy = t.demo.gyro;
   const padRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{
     pointerId: number;
@@ -156,8 +159,8 @@ export function GyroController({
         <span className="inline-block h-2 w-2 rounded-full bg-[#e7c27a]" />
         <span>
           {aimDirection
-            ? `已瞄准「${DIRECTION_LABELS[aimDirection]}」· 松手或点落下释放`
-            : "拖拽陀螺仪瞄准，松手触发滑落"}
+            ? gyroCopy.aimedHint(t.demo.directions[aimDirection])
+            : gyroCopy.idleHint}
         </span>
       </div>
 
@@ -165,7 +168,7 @@ export function GyroController({
       <div
         ref={padRef}
         role="group"
-        aria-label="重力陀螺仪控制器"
+        aria-label={gyroCopy.groupAria}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
@@ -197,7 +200,7 @@ export function GyroController({
         <button
           type="button"
           data-sector="up"
-          aria-label="向上瞄准"
+          aria-label={gyroCopy.sectorAria.up}
           onClick={() => handleSectorClick("up")}
           className={cn(
             "absolute top-2.5 left-1/2 -translate-x-1/2 flex h-9 w-12 items-center justify-center rounded-full text-xs font-semibold transition-all cursor-pointer",
@@ -212,7 +215,7 @@ export function GyroController({
         <button
           type="button"
           data-sector="right"
-          aria-label="向右瞄准"
+          aria-label={gyroCopy.sectorAria.right}
           onClick={() => handleSectorClick("right")}
           className={cn(
             "absolute right-2.5 top-1/2 -translate-y-1/2 flex h-12 w-9 items-center justify-center rounded-full text-xs font-semibold transition-all cursor-pointer",
@@ -227,7 +230,7 @@ export function GyroController({
         <button
           type="button"
           data-sector="down"
-          aria-label="向下瞄准"
+          aria-label={gyroCopy.sectorAria.down}
           onClick={() => handleSectorClick("down")}
           className={cn(
             "absolute bottom-2.5 left-1/2 -translate-x-1/2 flex h-9 w-12 items-center justify-center rounded-full text-xs font-semibold transition-all cursor-pointer",
@@ -242,7 +245,7 @@ export function GyroController({
         <button
           type="button"
           data-sector="left"
-          aria-label="向左瞄准"
+          aria-label={gyroCopy.sectorAria.left}
           onClick={() => handleSectorClick("left")}
           className={cn(
             "absolute left-2.5 top-1/2 -translate-y-1/2 flex h-12 w-9 items-center justify-center rounded-full text-xs font-semibold transition-all cursor-pointer",
@@ -269,7 +272,7 @@ export function GyroController({
         >
           <GyroIcon className="h-6 w-6" />
           <span className="mt-0.5 text-[11px] font-bold tracking-wider">
-            {aimDirection ? "落下" : "陀螺"}
+            {aimDirection ? gyroCopy.puckDrop : gyroCopy.puckIdle}
           </span>
         </div>
       </div>
@@ -280,7 +283,7 @@ export function GyroController({
           compact && "max-lg:hidden",
         )}
       >
-        支持拖拽松手 · 单击方向后再点落下 · 键盘方向键 + 空格
+        {gyroCopy.footerHint}
       </p>
     </div>
   );

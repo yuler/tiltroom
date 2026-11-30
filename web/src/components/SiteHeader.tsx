@@ -1,4 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useI18n } from "@/i18n";
 import { APP_META, SITE_LINKS } from "@/lib/constants";
 
 interface SiteHeaderProps {
@@ -6,18 +8,32 @@ interface SiteHeaderProps {
 }
 
 export function SiteHeader({ isSubpage = false }: SiteHeaderProps) {
+  const { t, pagePath } = useI18n();
+
   const navItems = [
-    { label: "交互试玩", href: isSubpage ? "/#demo" : "#demo" },
-    { label: "重力快门", href: isSubpage ? "/#mechanic" : "#mechanic" },
-    { label: "核心特性", href: isSubpage ? "/#features" : "#features" },
-    { label: "安装指南", href: isSubpage ? "/#install" : "#install" },
+    {
+      label: t.header.nav.demo,
+      href: isSubpage ? pagePath("home", "#demo") : "#demo",
+    },
+    {
+      label: t.header.nav.mechanic,
+      href: isSubpage ? pagePath("home", "#mechanic") : "#mechanic",
+    },
+    {
+      label: t.header.nav.features,
+      href: isSubpage ? pagePath("home", "#features") : "#features",
+    },
+    {
+      label: t.header.nav.install,
+      href: isSubpage ? pagePath("home", "#install") : "#install",
+    },
   ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-[#f5f5f7]/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-5 sm:px-8">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-5 sm:px-8">
         <a
-          href="/"
+          href={pagePath("home")}
           className="flex items-center gap-2.5 text-foreground transition-opacity hover:opacity-80"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#14110e] shadow-xs">
@@ -40,15 +56,18 @@ export function SiteHeader({ isSubpage = false }: SiteHeaderProps) {
           ))}
         </nav>
 
-        <a
-          href={SITE_LINKS.testflight}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-8 items-center gap-1 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-[#0077ed]"
-        >
-          <span>加入 TestFlight</span>
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </a>
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          <a
+            href={SITE_LINKS.testflight}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-8 items-center gap-1 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-[#0077ed]"
+          >
+            <span>{t.header.joinTestFlight}</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
       </div>
     </header>
   );

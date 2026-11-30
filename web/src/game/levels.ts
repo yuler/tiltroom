@@ -1,8 +1,15 @@
 export type Direction = "up" | "right" | "down" | "left";
 
+export interface LocalizedText {
+  readonly en: string;
+  readonly zh: string;
+  readonly ja: string;
+}
+
 export interface LevelSpec {
   id: number;
   name: string;
+  names: LocalizedText;
   par: number;
   grid: readonly string[];
   solution: readonly Direction[];
@@ -11,6 +18,7 @@ export interface LevelSpec {
 export interface LevelChapter {
   id: number;
   title: string;
+  titles: LocalizedText;
   startId: number;
   endId: number;
 }
