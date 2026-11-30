@@ -55,12 +55,14 @@ print(phone_name)
 PY
 }
 
-mapfile -t PAIR < <(read_pair)
-WATCH_UDID="${PAIR[0]}"
-WATCH_NAME="${PAIR[1]}"
-WATCH_RUNTIME="${PAIR[2]}"
-PHONE_UDID="${PAIR[3]}"
-PHONE_NAME="${PAIR[4]}"
+# macOS /bin/bash is 3.2 and has no mapfile.
+{
+  IFS= read -r WATCH_UDID
+  IFS= read -r WATCH_NAME
+  IFS= read -r WATCH_RUNTIME
+  IFS= read -r PHONE_UDID
+  IFS= read -r PHONE_NAME
+} < <(read_pair)
 
 echo "Watch: ${WATCH_NAME} ${WATCH_UDID} (${WATCH_RUNTIME})"
 echo "Phone: ${PHONE_NAME} ${PHONE_UDID}"
