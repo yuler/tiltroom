@@ -1,0 +1,22 @@
+{
+  "sourceLanguage" : "zh-Hans",
+  "strings" : {
+    "NSMotionUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiltroom reads wrist tilt from motion sensors to aim the gravity shutter direction."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiltroom 读取手腕重力倾角，用于瞄准重力快门的滑落方向。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

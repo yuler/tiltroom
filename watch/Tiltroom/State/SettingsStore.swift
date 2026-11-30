@@ -22,11 +22,11 @@ public enum ChargeSpeedPreset: String, Codable, CaseIterable, Identifiable, Equa
     public var label: String {
         switch self {
         case .fast:
-            return "快"
+            return String(localized: "快")
         case .standard:
-            return "标准"
+            return String(localized: "标准")
         case .slow:
-            return "慢"
+            return String(localized: "慢")
         }
     }
 }

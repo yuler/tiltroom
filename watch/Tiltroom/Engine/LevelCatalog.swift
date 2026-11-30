@@ -6,6 +6,10 @@ public struct LevelChapter: Identifiable, Hashable, Sendable {
     public let startId: Int
     public let endId: Int
 
+    public var localizedTitle: String {
+        String(localized: String.LocalizationValue(title))
+    }
+
     public init(id: Int, title: String, startId: Int, endId: Int) {
         self.id = id
         self.title = title

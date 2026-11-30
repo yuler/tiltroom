@@ -50,7 +50,7 @@ public struct LevelPickerView: View {
                 ScrollView {
                     VStack(spacing: 10) {
                         HStack(spacing: 4) {
-                            Text("关卡 \(bestMovesByLevelId.count)/\(levels.count)")
+                            Text("\(String(localized: "关卡")) \(bestMovesByLevelId.count)/\(levels.count)")
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(gold)
                                 .lineLimit(1)
@@ -85,7 +85,7 @@ public struct LevelPickerView: View {
 
                                 VStack(alignment: .leading, spacing: 5) {
                                     HStack(spacing: 4) {
-                                        Text("\(chapter.title) · \(chapter.startId)-\(chapter.endId)")
+                                        Text("\(chapter.localizedTitle) · \(chapter.startId)-\(chapter.endId)")
                                             .font(.system(size: 11, weight: .semibold))
                                             .foregroundStyle(.white.opacity(0.82))
                                             .lineLimit(1)

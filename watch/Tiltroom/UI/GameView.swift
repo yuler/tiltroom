@@ -71,7 +71,7 @@ public struct GameView: View {
                     showingLevels = false
                     sensor.recalibrate()
                     Haptics.recalibrated()
-                    game.showHint("已归零")
+                    game.showHint(String(localized: "已归零"))
                 },
                 onShowGuide: {
                     showingLevels = false
@@ -82,7 +82,7 @@ public struct GameView: View {
                     showingLevels = false
                     game.resetAllProgress()
                     sensor.recalibrate()
-                    game.showHint("进度已重置")
+                    game.showHint(String(localized: "进度已重置"))
                 }
             )
         }
@@ -128,7 +128,7 @@ public struct GameView: View {
         .onChange(of: game.moveCount) { _, newCount in
             if newCount > 0 && !game.hasCompletedOnboarding {
                 game.completeOnboarding()
-                game.showHint("上手了! 也可滑动棋盘")
+                game.showHint(String(localized: "上手了! 也可滑动棋盘"))
             }
         }
     }
@@ -144,7 +144,7 @@ public struct GameView: View {
                     .fixedSize(horizontal: true, vertical: false)
                     .layoutPriority(2)
 
-                Text(game.currentSpec.name)
+                Text(game.currentSpec.localizedName)
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.white.opacity(0.9))
                     .lineLimit(1)
@@ -264,7 +264,7 @@ public struct GameView: View {
             let progress = sensor.isHoldToFillEnabled
                 ? min(1, max(0, sensor.chargeProgress))
                 : 1.0
-            let title = "\(dir.arrowSymbol) 落下"
+            let title = "\(dir.arrowSymbol) \(String(localized: "落下"))"
             Button {
                 fireShutter()
             } label: {
@@ -299,9 +299,9 @@ public struct GameView: View {
             Button {
                 sensor.recalibrate()
                 Haptics.recalibrated()
-                game.showHint("已归零")
+                game.showHint(String(localized: "已归零"))
             } label: {
-                Text(sensor.isAvailable ? "倾腕/滑动" : "滑动棋盘")
+                Text(sensor.isAvailable ? String(localized: "倾腕/滑动") : String(localized: "滑动棋盘"))
                     .font(.system(size: 11, weight: .medium))
                     .frame(maxWidth: .infinity, minHeight: 23)
                     .background(Color.white.opacity(0.08), in: Capsule())
@@ -350,7 +350,7 @@ public struct GameView: View {
         } else {
             Haptics.noOp()
             SoundEffects.play(.blocked)
-            game.showHint(sensor.isAvailable ? "先倾腕瞄准" : "请滑动棋盘")
+            game.showHint(sensor.isAvailable ? String(localized: "先倾腕瞄准") : String(localized: "请滑动棋盘"))
         }
     }
 

@@ -27,6 +27,6 @@ Scope: Watch-only (`watch/Tiltroom`) improvements toward App Store v1 release (f
 ## 4. App Store v1 Submission (Free, EN + ZH-Hans)
 
 - [x] **Competitor & mechanics research**: Completed in [docs/game-design-research.md](docs/game-design-research.md).
-- [ ] **Localization (EN + ZH-Hans)**: Extract hardcoded Chinese UI strings in `watch/Tiltroom/` (views, banners, level names/chapters, `NSMotionUsageDescription`) into `Localizable.xcstrings` with English and Simplified Chinese copy.
-- [ ] **Privacy manifest & compliance**: Add `PrivacyInfo.xcprivacy` declaring `NSPrivacyAccessedAPICategoryUserDefaults` (`CA92.1`) for `ProgressStore` / settings, verify `WKWatchOnly` and `ITSAppUsesNonExemptEncryption`, and confirm live links to `privacy`, `terms`, and `support` pages.
-- [ ] **App Store metadata & screenshots**: Capture watchOS screenshots (41mm / 45mm / 49mm), finalize EN & ZH-Hans App Store Connect copy (title, subtitle, keywords, description, age rating, privacy nutrition labels), and verify TestFlight + App Review build.
+- [x] **Localization (EN + ZH-Hans)**: Extract hardcoded Chinese UI strings in `watch/Tiltroom/` (views, banners, level names/chapters, `NSMotionUsageDescription`) into `Localizable.xcstrings` with English and Simplified Chinese copy.
+- [x] **Privacy manifest & compliance**: Add `PrivacyInfo.xcprivacy` declaring `NSPrivacyAccessedAPICategoryUserDefaults` (`CA92.1`) for `ProgressStore` / settings, verify `WKWatchOnly` and `ITSAppUsesNonExemptEncryption`, and confirm live links to `privacy`, `terms`, and `support` pages.
+- [ ] **App Store metadata & screenshots**: Metadata copy is ready in [docs/app-store-metadata.md](docs/app-store-metadata.md); remaining manual steps: capture watchOS screenshots (41mm / 45mm / 49mm) in Xcode Simulator and submit the TestFlight / App Review build in App Store Connect.

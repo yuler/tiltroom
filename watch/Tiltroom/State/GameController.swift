@@ -113,7 +113,7 @@ public final class GameController: ObservableObject {
         if !result.didMove {
             Haptics.noOp()
             SoundEffects.play(.blocked)
-            flashBanner("无移动")
+            flashBanner(String(localized: "无移动"))
             return
         }
 
@@ -140,7 +140,7 @@ public final class GameController: ObservableObject {
 
             if result.dead {
                 self.mode = .dead
-                self.statusBanner = "进洞了"
+                self.statusBanner = String(localized: "进洞了")
                 Haptics.dead()
                 SoundEffects.play(.fall)
             } else if result.won {
@@ -149,13 +149,13 @@ public final class GameController: ObservableObject {
                 Haptics.won()
                 SoundEffects.play(.win)
                 if self.levelIndex < self.levels.count - 1 {
-                    self.statusBanner = "过关!"
+                    self.statusBanner = String(localized: "过关!")
                     try? await Task.sleep(nanoseconds: 850_000_000)
                     if !Task.isCancelled && self.mode == .won {
                         self.selectLevel(index: self.levelIndex + 1)
                     }
                 } else {
-                    self.statusBanner = "全部通关!"
+                    self.statusBanner = String(localized: "全部通关!")
                 }
             } else {
                 if result.didCollectKey {
