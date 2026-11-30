@@ -8,6 +8,7 @@ interface LevelPickerPanelProps {
   activeChapterId: number;
   levelIdx: number;
   clearedIds: readonly number[];
+  className?: string;
   onSelectChapter: (chapterId: number) => void;
   onSelectLevel: (levelIndex: number) => void;
 }
@@ -18,6 +19,7 @@ export function LevelPickerPanel({
   activeChapterId,
   levelIdx,
   clearedIds,
+  className,
   onSelectChapter,
   onSelectLevel,
 }: LevelPickerPanelProps) {
@@ -30,7 +32,12 @@ export function LevelPickerPanel({
     );
 
   return (
-    <div className="mb-7 rounded-2xl border border-border/80 bg-[#f5f5f7] p-4">
+    <div
+      className={cn(
+        "mb-7 rounded-2xl border border-border/80 bg-[#f5f5f7] p-4",
+        className,
+      )}
+    >
       <div className="mb-3 flex flex-wrap gap-1.5">
         {chapters.map((ch) => {
           const isSelected = ch.id === activeChapter.id;

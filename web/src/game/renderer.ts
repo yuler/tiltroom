@@ -1,12 +1,33 @@
 import type { GameState, ParsedLevel } from "./engine";
 import type { Direction } from "./levels";
 
+export const BOARD_LOGICAL_W = 420;
+export const BOARD_LOGICAL_H = 384;
+
+export function computeBoardCanvasScale(
+  rectWidth: number,
+  rectHeight: number,
+  devicePixelRatio = 1,
+): number {
+  const safeDpr =
+    Number.isFinite(devicePixelRatio) && devicePixelRatio > 0
+      ? devicePixelRatio
+      : 1;
+  const fitScale =
+    rectWidth > 0 && rectHeight > 0
+      ? Math.min(rectWidth / BOARD_LOGICAL_W, rectHeight / BOARD_LOGICAL_H)
+      : 1;
+  return Math.min(6, Math.max(1, fitScale * safeDpr));
+}
+
 export interface RenderOptions {
   level: ParsedLevel;
   state: GameState;
   aimDirection: Direction | null;
   tiltIntensity?: number;
   fall?: boolean;
+  logicalWidth?: number;
+  logicalHeight?: number;
 }
 
 function roundRect(
@@ -36,8 +57,8 @@ export function drawWatchBoard(
 ) {
   const { level, state, aimDirection, tiltIntensity = 1, fall = false } =
     options;
-  const width = ctx.canvas.width;
-  const height = ctx.canvas.height;
+  const width = options.logicalWidth ?? ctx.canvas.width;
+  const height = options.logicalHeight ?? ctx.canvas.height;
 
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = "#14110e";
