@@ -1,32 +1,34 @@
 # Tiltroom
 
-一款面向 Apple Watch 的独立（watch-only）倾斜解谜游戏，核心交互机制为**「重力快门」**——先侧腕瞄准重力方向，确认后再触发快门，让棋盘上的物体沿该方向滑落。
+**English** | [简体中文](./README.zh.md)
 
-## 定位与 v1 边界
+Chinese name: **倾室**. A standalone (watch-only) tilt puzzle for Apple Watch. The core interaction is **Gravity Shutter**: tilt your wrist to aim gravity, then trigger the shutter so everything on the board slides that way.
 
-- **平台形态**：Apple Watch 原生独立 watchOS App（Standalone），不设 iOS 伴侣 App。
-- **核心玩法**：4 向离散格滑行解谜，沿用原型已验证的 6 种核心元素（弹珠、墙、钥匙、门、洞、箱子）与约 30 关内容，纯手表本地存档（通关状态与最佳步数）。
-- **操控方向**：以「手腕倾斜瞄准 + 快门触发」为主操作，保留表盘直接滑动（Swipe）作为兜底操作。
-- **v1 目标**：交付可在实体 Apple Watch 上完整游玩的 TestFlight 版本；App Store 商业化、新机关、云同步、排行榜与表盘小组件等留待后续版本。
-- **领域术语**：见 [GLOSSARY.md](./GLOSSARY.md)。
+## Scope and v1 boundaries
 
-## 交互原型
+- **Platform**: A native standalone watchOS app. There is no iOS companion app.
+- **Core play**: Discrete 4-way grid sliding. The prototype's six elements (marble, wall, key, door, hole, crate) and about 30 levels carry over. Progress stays on the watch (clears and best move counts).
+- **Controls**: Wrist-tilt aiming plus a shutter trigger is the primary control. Swiping on the watch face remains a fallback.
+- **v1 goal**: A TestFlight build that is fully playable on a physical Apple Watch. App Store release, new mechanisms, cloud sync, leaderboards, and watch-face complications wait for later versions.
+- **Domain terms**: See [GLOSSARY.md](./GLOSSARY.md).
 
-直接用浏览器打开 [prototypes/gravity-shutter.html](./prototypes/gravity-shutter.html) 即可试玩当前 30 关网页原型（使用页面下方罗盘或方向键模拟倾腕，点击表盘或松手触发滑落）。
+## Interactive prototype
 
-> 注：网页原型包含早期任意角度滑行实验逻辑；watch-only v1 已确定采用 **4 向离散格滑行**。
+Open [prototypes/gravity-shutter.html](./prototypes/gravity-shutter.html) in a browser to play the current 30-level web prototype. Use the compass at the bottom of the page, or the arrow keys, to simulate a wrist tilt. Click the watch face, or release the pointer, to trigger the slide.
 
-## 构建、发布与 TestFlight
+> The web prototype still contains an early free-angle sliding experiment. The watch-only v1 uses **discrete 4-way grid sliding**.
 
-本仓库采用 **GitHub Actions macOS 自动签名归档 + TestFlight 上传 + 自动打 Tag 发版**（本地无需 Mac/Xcode）：
+## Build, release, and TestFlight
 
-| Item          | Value                                      |
-| ------------- | ------------------------------------------ |
-| Bundle ID     | `cc.yuler.tiltroom`                        |
-| ASC App ID    | `6839532584`                               |
-| Internal Test | `Internal`（免 Beta 审核，构建处理完即装） |
-| External Link | https://testflight.apple.com/join/tFEsQYTf |
+This repo signs, archives, uploads to TestFlight, and tags releases on a **GitHub Actions macOS runner**. You do not need a Mac or Xcode locally.
 
-- **CI 校验**（[.github/workflows/ci.yml](./.github/workflows/ci.yml)）：PR / `main` 推送自动校验发版脚本与 watchOS 工程构建。
-- **自动发版与 TestFlight**（[.github/workflows/release.yml](./.github/workflows/release.yml) + [.github/workflows/watch-release.yml](./.github/workflows/watch-release.yml)）：`watch/` 或发版脚本改动合入 `main` 且 CI 通过后，自动递增 SemVer、在 macOS runner 手动分发签名并导出 `.ipa`、通过 `asc builds upload` 直传 TestFlight，成功后再原子打 `v*` Tag 并发布 GitHub Release。
-- **环境检查**：运行 `./scripts/setup-testflight.sh check` 检查本地 `asc`、`gh` 与 `.env`（参考 [.env.example](./.env.example)）。
+| Item          | Value                                                     |
+| ------------- | --------------------------------------------------------- |
+| Bundle ID     | `cc.yuler.tiltroom`                                       |
+| ASC App ID    | `6839532584`                                              |
+| Internal Test | `Internal` (no Beta App Review; installs once processed)  |
+| External Link | https://testflight.apple.com/join/tFEsQYTf                |
+
+- **CI** ([.github/workflows/ci.yml](./.github/workflows/ci.yml)): Pull requests and pushes to `main` check the release scripts and the watchOS build.
+- **Release and TestFlight** ([.github/workflows/release.yml](./.github/workflows/release.yml) + [.github/workflows/watch-release.yml](./.github/workflows/watch-release.yml)): After `watch/` or the release scripts land on `main` and CI passes, the workflow bumps SemVer, signs with manual distribution on a macOS runner, exports an `.ipa`, and uploads it with `asc builds upload`. On success it creates the `v*` tag and the GitHub Release in one step.
+- **Environment check**: Run `./scripts/setup-testflight.sh check` to verify local `asc`, `gh`, and `.env` (see [.env.example](./.env.example)).
