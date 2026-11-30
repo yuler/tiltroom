@@ -28,6 +28,10 @@ public final class GameController: ObservableObject {
         !isAnimating && !history.isEmpty
     }
 
+    public var hasNextLevel: Bool {
+        levelIndex < levels.count - 1
+    }
+
     public var clearedCount: Int {
         progress.bestMovesByLevelId.count
     }
@@ -60,7 +64,7 @@ public final class GameController: ObservableObject {
         )
     }
 
-    public func selectLevel(index: Int) {
+    public func selectLevel(index: Int, announceTitle: Bool = false) {
         guard levels.indices.contains(index) else { return }
         cancelTasks()
         levelIndex = index
@@ -81,6 +85,16 @@ public final class GameController: ObservableObject {
 
         progress.currentLevelIndex = index
         store.save(progress)
+
+        if announceTitle && !(index == 0 && !progress.hasCompletedOnboarding) {
+            let spec = levels[index]
+            flashBanner("\(spec.id) · \(spec.localizedName)", durationNanoseconds: 1_400_000_000)
+        }
+    }
+
+    public func advanceToNextLevel() {
+        let nextIndex = hasNextLevel ? levelIndex + 1 : 0
+        selectLevel(index: nextIndex, announceTitle: true)
     }
 
     public func reset() {
@@ -148,15 +162,9 @@ public final class GameController: ObservableObject {
                 self.recordClear(moves: self.moveCount)
                 Haptics.won()
                 SoundEffects.play(.win)
-                if self.levelIndex < self.levels.count - 1 {
-                    self.statusBanner = String(localized: "过关!")
-                    try? await Task.sleep(nanoseconds: 850_000_000)
-                    if !Task.isCancelled && self.mode == .won {
-                        self.selectLevel(index: self.levelIndex + 1)
-                    }
-                } else {
-                    self.statusBanner = String(localized: "全部通关!")
-                }
+                self.statusBanner = self.hasNextLevel
+                    ? String(localized: "过关!")
+                    : String(localized: "全部通关!")
             } else {
                 if result.didCollectKey {
                     Haptics.keyCollected()
@@ -201,11 +209,11 @@ public final class GameController: ObservableObject {
         store.save(progress)
     }
 
-    private func flashBanner(_ text: String) {
+    private func flashBanner(_ text: String, durationNanoseconds: UInt64 = 900_000_000) {
         bannerTask?.cancel()
         statusBanner = text
         bannerTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 900_000_000)
+            try? await Task.sleep(nanoseconds: durationNanoseconds)
             if !Task.isCancelled && self?.statusBanner == text {
                 self?.statusBanner = nil
             }

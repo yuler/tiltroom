@@ -81,6 +81,54 @@
         }
       }
     },
+    "下一关" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Level"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一关"
+          }
+        }
+      }
+    },
+    "倾腕/滑动" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilt / Swipe"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "倾腕/滑动"
+          }
+        }
+      }
+    },
+    "先倾腕瞄准" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilt to aim first"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先倾腕瞄准"
+          }
+        }
+      }
+    },
     "入门" : {
       "localizations" : {
         "en" : {
@@ -129,34 +177,18 @@
         }
       }
     },
-    "先倾腕瞄准" : {
+    "再玩一遍" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tilt to aim first"
+            "value" : "Play Again"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先倾腕瞄准"
-          }
-        }
-      }
-    },
-    "倾腕/滑动" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tilt / Swipe"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "倾腕/滑动"
+            "value" : "再玩一遍"
           }
         }
       }
@@ -189,6 +221,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "右"
+          }
+        }
+      }
+    },
+    "在手表「设置 → 显示与亮度 → 唤醒时长」选 70 秒，可减少纯倾腕时自动息屏" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Watch Settings → Display & Brightness → Wake Duration to 70s to reduce auto-dim while tilting."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在手表「设置 → 显示与亮度 → 唤醒时长」选 70 秒，可减少纯倾腕时自动息屏"
           }
         }
       }
@@ -257,22 +305,6 @@
         }
       }
     },
-    "归零" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zero"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "归零"
-          }
-        }
-      }
-    },
     "快" : {
       "localizations" : {
         "en" : {
@@ -337,6 +369,22 @@
         }
       }
     },
+    "校准倾斜零点" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recalibrate Tilt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "校准倾斜零点"
+          }
+        }
+      }
+    },
     "滑动棋盘" : {
       "localizations" : {
         "en" : {
@@ -365,6 +413,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "滑动棋盘移动弹珠"
+          }
+        }
+      }
+    },
+    "点一下防息屏" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap · Awake"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点一下防息屏"
           }
         }
       }
@@ -497,22 +561,6 @@
         }
       }
     },
-    "进洞了" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fell In!"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "进洞了"
-          }
-        }
-      }
-    },
     "进度已重置" : {
       "localizations" : {
         "en" : {
@@ -525,6 +573,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "进度已重置"
+          }
+        }
+      }
+    },
+    "进洞了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fell In!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进洞了"
           }
         }
       }

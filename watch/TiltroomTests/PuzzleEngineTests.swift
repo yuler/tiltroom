@@ -132,6 +132,97 @@ final class PuzzleEngineTests: XCTestCase {
         XCTAssertTrue(policy.markResumed(now: t0.addingTimeInterval(31)))
     }
 
+    func testScreenWakePolicyDefaultThresholdAndKeepAwakeNudge() {
+        var policy = ScreenWakePolicy()
+        XCTAssertEqual(policy.shortDimThreshold, 15.0, accuracy: 1e-6)
+        XCTAssertEqual(policy.keepAwakeNudgeThreshold, 11.0, accuracy: 1e-6)
+
+        let t0 = Date(timeIntervalSince1970: 2_000)
+        XCTAssertFalse(policy.shouldShowKeepAwakeNudge(now: t0))
+
+        // Resuming starts the touch-inactivity clock.
+        _ = policy.markResumed(now: t0)
+        XCTAssertFalse(policy.shouldShowKeepAwakeNudge(now: t0.addingTimeInterval(10.9)))
+        XCTAssertTrue(policy.shouldShowKeepAwakeNudge(now: t0.addingTimeInterval(11.0)))
+
+        // Any direct touch resets the nudge timer.
+        policy.markTouchActivity(now: t0.addingTimeInterval(11.5))
+        XCTAssertFalse(policy.shouldShowKeepAwakeNudge(now: t0.addingTimeInterval(22.0)))
+        XCTAssertTrue(policy.shouldShowKeepAwakeNudge(now: t0.addingTimeInterval(22.5)))
+
+        // Pausing suppresses the nudge and a 12s dim preserves calibration under the 15s default.
+        policy.markPaused(isBackground: false, now: t0.addingTimeInterval(23.0))
+        XCTAssertFalse(policy.shouldShowKeepAwakeNudge(now: t0.addingTimeInterval(40.0)))
+        XCTAssertFalse(policy.markResumed(now: t0.addingTimeInterval(35.0)))
+    }
+
+    @MainActor
+    func testGameControllerManualAdvanceAndTitleAnnouncement() async throws {
+        let previousSoundEnabled = SoundEffects.isEnabled
+        SoundEffects.isEnabled = false
+        defer { SoundEffects.isEnabled = previousSoundEnabled }
+
+        let suiteName = "cc.yuler.tiltroom.tests.gamecontroller.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let levels = [
+            LevelSpec(
+                id: 1,
+                name: "第一关",
+                enName: "First",
+                par: 1,
+                grid: [
+                    "#####",
+                    "#MKD#",
+                    "#####",
+                ],
+                solution: [.right]
+            ),
+            LevelSpec(
+                id: 2,
+                name: "第二关",
+                enName: "Second",
+                par: 1,
+                grid: [
+                    "#####",
+                    "#MKD#",
+                    "#####",
+                ],
+                solution: [.right]
+            ),
+        ]
+
+        let controller = GameController(levels: levels, store: ProgressStore(defaults: defaults))
+        XCTAssertTrue(controller.hasNextLevel)
+
+        // Onboarding on level 0 suppresses title announcement banner.
+        controller.selectLevel(index: 0, announceTitle: true)
+        XCTAssertNil(controller.statusBanner)
+
+        // Winning stays in .won instead of auto-advancing.
+        controller.commit(.right)
+        for _ in 0..<25 where controller.isAnimating {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        XCTAssertEqual(controller.mode, .won)
+        XCTAssertEqual(controller.levelIndex, 0)
+
+        // Advancing moves to level 2 and announces its title.
+        controller.advanceToNextLevel()
+        XCTAssertEqual(controller.levelIndex, 1)
+        XCTAssertEqual(controller.mode, .playing)
+        XCTAssertFalse(controller.hasNextLevel)
+        XCTAssertEqual(controller.statusBanner, "2 · \(levels[1].localizedName)")
+
+        // Advancing from the final level wraps back to level 1.
+        controller.completeOnboarding()
+        controller.advanceToNextLevel()
+        XCTAssertEqual(controller.levelIndex, 0)
+        XCTAssertTrue(controller.hasNextLevel)
+        XCTAssertEqual(controller.statusBanner, "1 · \(levels[0].localizedName)")
+    }
+
     func testLevelProgressDecodesLegacyPayloadWithoutOnboardingFlag() throws {
         let freshData = Data(#"{"currentLevelIndex":0,"bestMovesByLevelId":{}}"#.utf8)
         let fresh = try JSONDecoder().decode(LevelProgress.self, from: freshData)
