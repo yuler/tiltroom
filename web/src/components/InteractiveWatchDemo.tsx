@@ -1,31 +1,35 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  Grid2x2,
-  Maximize2,
-  Minimize2,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+// Toolbar UI in ./WatchDemoToolbar.tsx; keyboard & pointer helpers in ./watchDemoInteraction.ts
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GyroController } from "@/components/GyroController";
 import { LevelPickerPanel } from "@/components/LevelPickerPanel";
 import { WatchChassis } from "@/components/WatchChassis";
-import { shouldInterceptActivationKey, shouldPlayAimCue } from "@/components/watchDemoInteraction";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { WatchDemoToolbar } from "@/components/WatchDemoToolbar";
+import {
+  shouldPlayAimCue,
+  useWatchStageKeyboard,
+} from "@/components/watchDemoInteraction";
 import {
   type GameState,
   parseLevel,
   snapVectorToDirection,
   tiltDiscrete,
 } from "@/game/engine";
-import { ALL_LEVELS, LEVEL_CHAPTERS, type Direction } from "@/game/levels";
-import { drawWatchBoard } from "@/game/renderer";
-import { cueForTilt, isSfxMuted, playSfx, setSfxMuted, unlockSfx } from "@/game/sfx";
+import { ALL_LEVELS, type Direction, LEVEL_CHAPTERS } from "@/game/levels";
+import {
+  BOARD_LOGICAL_H,
+  BOARD_LOGICAL_W,
+  computeBoardCanvasScale,
+  drawWatchBoard,
+} from "@/game/renderer";
+import {
+  cueForTilt,
+  isSfxMuted,
+  playSfx,
+  setSfxMuted,
+  unlockSfx,
+} from "@/game/sfx";
 import { loadStoredProgress, saveStoredProgress } from "@/game/storage";
 import { cn } from "@/lib/utils";
-
 
 export function InteractiveWatchDemo() {
   const initialProgress = useMemo(() => loadStoredProgress(), []);
@@ -45,7 +49,9 @@ export function InteractiveWatchDemo() {
   const [mode, setMode] = useState<"playing" | "dead" | "won">("playing");
   const [buzz, setBuzz] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
-  const [clearedIds, setClearedIds] = useState<number[]>(initialProgress.clearedIds);
+  const [clearedIds, setClearedIds] = useState<number[]>(
+    initialProgress.clearedIds,
+  );
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeChapterId, setActiveChapterId] = useState<number>(() => {
     const startSpec = ALL_LEVELS[initialProgress.levelIdx];
@@ -59,6 +65,7 @@ export function InteractiveWatchDemo() {
   const [muted, setMuted] = useState(() => isSfxMuted());
   const [systemFullscreen, setSystemFullscreen] = useState(false);
   const [overlayOpen, setOverlayOpen] = useState(false);
+  const [mobileGyroOpen, setMobileGyroOpen] = useState(false);
 
   useEffect(() => {
     saveStoredProgress({ levelIdx, clearedIds });
@@ -113,18 +120,26 @@ export function InteractiveWatchDemo() {
     stageRef.current?.focus({ preventScroll: true });
   }, []);
 
-  const applyAim = useCallback((dir: Direction | null, vec: { x: number; y: number }) => {
-    if (shouldPlayAimCue(aimRef.current, dir)) playSfx("aim");
-    aimRef.current = dir;
-    setAimDirection(dir);
-    setTiltVector(vec);
-  }, []);
+  const applyAim = useCallback(
+    (dir: Direction | null, vec: { x: number; y: number }) => {
+      if (shouldPlayAimCue(aimRef.current, dir)) playSfx("aim");
+      aimRef.current = dir;
+      setAimDirection(dir);
+      setTiltVector(vec);
+    },
+    [],
+  );
 
   useEffect(() => {
     const onChange = () => {
       const active = document.fullscreenElement === stageRef.current;
       setSystemFullscreen(active);
-      if (active) focusStage();
+      if (active) {
+        focusStage();
+      } else {
+        setPickerOpen(false);
+        setMobileGyroOpen(false);
+      }
     };
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
@@ -138,14 +153,19 @@ export function InteractiveWatchDemo() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
+      if (pickerOpen) {
+        setPickerOpen(false);
+        return;
+      }
       setOverlayOpen(false);
+      setMobileGyroOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [overlayOpen, focusStage]);
+  }, [overlayOpen, pickerOpen, focusStage]);
 
   const toggleMuted = useCallback(() => {
     unlockSfx();
@@ -159,6 +179,8 @@ export function InteractiveWatchDemo() {
   const enterExpanded = useCallback(() => {
     unlockSfx();
     focusStage();
+    setPickerOpen(false);
+    setMobileGyroOpen(false);
     const stage = stageRef.current;
     if (!stage || typeof stage.requestFullscreen !== "function") {
       setOverlayOpen(true);
@@ -174,22 +196,52 @@ export function InteractiveWatchDemo() {
       void document.exitFullscreen().catch(() => undefined);
     }
     setOverlayOpen(false);
+    setPickerOpen(false);
+    setMobileGyroOpen(false);
   }, []);
 
-  useEffect(() => {
+  const drawBoard = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const rect = canvas.getBoundingClientRect();
+    const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+    const scale = computeBoardCanvasScale(rect.width, rect.height, dpr);
+    const targetW = Math.max(1, Math.round(BOARD_LOGICAL_W * scale));
+    const targetH = Math.max(1, Math.round(BOARD_LOGICAL_H * scale));
+
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
     drawWatchBoard(ctx, {
       level: parsed.level,
       state: gameState,
       aimDirection,
       tiltIntensity: Math.min(1, Math.hypot(tiltVector.x, tiltVector.y)),
       fall: mode === "dead",
+      logicalWidth: BOARD_LOGICAL_W,
+      logicalHeight: BOARD_LOGICAL_H,
     });
   }, [parsed.level, gameState, aimDirection, tiltVector, mode]);
+
+  useEffect(() => {
+    drawBoard();
+  }, [drawBoard]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      drawBoard();
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [drawBoard]);
 
   const handleUndo = useCallback(() => {
     if (busy || history.length === 0) return;
@@ -285,62 +337,15 @@ export function InteractiveWatchDemo() {
     [busy, mode, parsed.level, gameState, spec.id, levelIdx, flashBanner, loadLevel],
   );
 
-  // Keyboard support when stage is focused (Arrow keys / WASD to aim, Space/Enter to trigger)
-  useEffect(() => {
-    if (!isFocused) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) {
-        return;
-      }
-
-      const keyMap: Record<string, Direction> = {
-        ArrowUp: "up",
-        w: "up",
-        W: "up",
-        ArrowRight: "right",
-        d: "right",
-        D: "right",
-        ArrowDown: "down",
-        s: "down",
-        S: "down",
-        ArrowLeft: "left",
-        a: "left",
-        A: "left",
-      };
-
-      const mapped = keyMap[e.key];
-      if (mapped) {
-        e.preventDefault();
-        if (busy || mode !== "playing") return;
-        const vec: Record<Direction, { x: number; y: number }> = {
-          up: { x: 0, y: -0.8 },
-          right: { x: 0.8, y: 0 },
-          down: { x: 0, y: 0.8 },
-          left: { x: -0.8, y: 0 },
-        };
-        applyAim(mapped, vec[mapped]);
-        return;
-      }
-
-      if ((e.key === " " || e.key === "Enter") && !busy) {
-        if (!shouldInterceptActivationKey(e.target)) {
-          return;
-        }
-        if (mode === "dead") {
-          e.preventDefault();
-          handleUndo();
-        } else if (aimDirection && mode === "playing") {
-          e.preventDefault();
-          executeShutter(aimDirection);
-        }
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isFocused, aimDirection, busy, mode, executeShutter, handleUndo, applyAim]);
+  useWatchStageKeyboard({
+    enabled: isFocused,
+    busy,
+    mode,
+    aimDirection,
+    onAim: applyAim,
+    onUndo: handleUndo,
+    onShutter: executeShutter,
+  });
 
   const handleBoardPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     stageRef.current?.focus({ preventScroll: true });
@@ -398,74 +403,35 @@ export function InteractiveWatchDemo() {
         focusStage();
       }}
       className={cn(
-        "relative rounded-[36px] border bg-white/90 p-6 backdrop-blur-md transition-all duration-200 outline-none sm:p-9",
-        expanded && "fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden rounded-none bg-[#e7e5e0] p-4 shadow-none ring-0 sm:p-6",
-        !expanded &&
-          (isFocused
-            ? "border-[#e7c27a] ring-4 ring-[#e7c27a]/22 shadow-[0_24px_70px_rgba(207,163,79,0.16)]"
-            : "border-black/8 shadow-[0_24px_70px_rgba(0,0,0,0.07)]"),
+        "relative outline-none",
+        expanded
+          ? "fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden bg-[#eceae4] p-3.5 sm:p-6"
+          : cn(
+              "rounded-[32px] border bg-white/90 p-4 backdrop-blur-md transition-[box-shadow,border-color] duration-200 sm:rounded-[36px] sm:p-9",
+              isFocused
+                ? "border-[#e7c27a] ring-4 ring-[#e7c27a]/22 shadow-[0_24px_70px_rgba(207,163,79,0.16)]"
+                : "border-black/8 shadow-[0_24px_70px_rgba(0,0,0,0.07)]",
+            ),
       )}
     >
-      <div className={cn("mb-7 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-5", expanded && "mb-4")}>
-        <div className="flex items-center gap-2.5">
-          <Badge variant="gold">实机同款 {ALL_LEVELS.length} 关</Badge>
-          <span className="text-sm font-semibold text-foreground">
-            第 {spec.id} / {ALL_LEVELS.length} 关 · {spec.name}
-          </span>
-        </div>
+      <WatchDemoToolbar
+        spec={spec}
+        levelIdx={levelIdx}
+        totalLevels={ALL_LEVELS.length}
+        clearedCount={clearedIds.length}
+        pickerOpen={pickerOpen}
+        muted={muted}
+        expanded={expanded}
+        mobileGyroOpen={mobileGyroOpen}
+        onPrevLevel={() => loadLevel(Math.max(0, levelIdx - 1))}
+        onNextLevel={() => loadLevel(Math.min(ALL_LEVELS.length - 1, levelIdx + 1))}
+        onTogglePicker={() => setPickerOpen((v) => !v)}
+        onToggleMuted={toggleMuted}
+        onToggleMobileGyro={() => setMobileGyroOpen((v) => !v)}
+        onToggleExpanded={expanded ? exitExpanded : enterExpanded}
+      />
 
-        <div className="flex items-center gap-1.5">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => loadLevel(Math.max(0, levelIdx - 1))}
-            disabled={levelIdx === 0}
-            aria-label="上一关"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant={pickerOpen ? "dark" : "outline"}
-            size="sm"
-            onClick={() => setPickerOpen((v) => !v)}
-          >
-            <Grid2x2 className="h-3.5 w-3.5" />
-            <span>
-              全部 {ALL_LEVELS.length} 关 ({clearedIds.length}/{ALL_LEVELS.length})
-            </span>
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => loadLevel(Math.min(ALL_LEVELS.length - 1, levelIdx + 1))}
-            disabled={levelIdx === ALL_LEVELS.length - 1}
-            aria-label="下一关"
-          >
-            <ChevronRight className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant={muted ? "outline" : "dark"}
-            size="sm"
-            onClick={toggleMuted}
-            aria-label={muted ? "打开声音" : "关闭声音"}
-            aria-pressed={!muted}
-          >
-            {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={expanded ? exitExpanded : enterExpanded}
-            aria-label={expanded ? "退出全屏" : "全屏游玩"}
-          >
-            {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-            <span>{expanded ? "退出" : "全屏游玩"}</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* Collapsible Chapter-Tabbed 100-level Grid Picker */}
-      {pickerOpen && (
+      {!expanded && pickerOpen && (
         <div className="shrink-0">
           <LevelPickerPanel
             levels={ALL_LEVELS}
@@ -479,75 +445,119 @@ export function InteractiveWatchDemo() {
         </div>
       )}
 
-      {/* Main Stage: Authentic Apple Watch UI on left, Gyroscope Controller on right */}
-      <div className={cn(
-        "flex flex-col items-center justify-center gap-9 lg:flex-row lg:items-center lg:gap-12",
-        expanded && "min-h-0 flex-1 items-stretch gap-6 lg:items-stretch lg:gap-10",
-      )}>
-        <WatchChassis
-          expanded={expanded}
-          buzz={buzz}
-          rotateX={rotateX}
-          rotateY={rotateY}
-          isFocused={isFocused}
-          spec={spec}
-          moves={moves}
-          banner={banner}
-          mode={mode}
-          aimDirection={aimDirection}
-          busy={busy}
-          canUndo={history.length > 0}
-          canvasRef={canvasRef}
-          onTogglePicker={() => setPickerOpen((v) => !v)}
-          onBoardPointerDown={handleBoardPointerDown}
-          onBoardPointerUp={handleBoardPointerUp}
-          onUndo={handleUndo}
-          onShutter={executeShutter}
-          onRestart={() => loadLevel(levelIdx)}
-          onHint={() => flashBanner("拖动右侧陀螺或直接滑动表盘", 1200)}
-        />
+      <div className={cn("relative", expanded && "flex min-h-0 flex-1 flex-col")}>
+        {expanded && pickerOpen && (
+          <>
+            <div
+              aria-hidden="true"
+              onClick={() => setPickerOpen(false)}
+              className="absolute inset-0 z-20 rounded-2xl bg-black/22 backdrop-blur-[2px]"
+            />
+            <div className="absolute inset-x-0 top-0 z-30 mx-auto max-h-full w-full max-w-3xl overflow-y-auto">
+              <LevelPickerPanel
+                className="mb-0 bg-white/96 shadow-2xl backdrop-blur-md"
+                levels={ALL_LEVELS}
+                chapters={LEVEL_CHAPTERS}
+                activeChapterId={activeChapterId}
+                levelIdx={levelIdx}
+                clearedIds={clearedIds}
+                onSelectChapter={setActiveChapterId}
+                onSelectLevel={loadLevel}
+              />
+            </div>
+          </>
+        )}
 
-        {/* Right Side: Tactile Gyroscope Controller */}
-        <div className={cn(
-          "w-full max-w-[300px]",
-          expanded && "shrink-0 lg:self-center max-lg:h-[210px] max-lg:overflow-hidden",
-        )}>
-          <div className={cn("flex flex-col items-center", expanded && "max-lg:origin-top max-lg:scale-[0.7]")}>
-          <GyroController
+        {/* Main Stage: Authentic Apple Watch UI on left, Gyroscope Controller on right */}
+        <div
+          className={cn(
+            "flex flex-col items-center justify-center gap-8 sm:gap-9 lg:flex-row lg:items-center lg:gap-12",
+            expanded &&
+              "mx-auto min-h-0 w-full max-w-5xl flex-1 items-stretch gap-4 lg:items-stretch lg:gap-10",
+          )}
+        >
+          <WatchChassis
+            expanded={expanded}
+            buzz={buzz}
+            rotateX={rotateX}
+            rotateY={rotateY}
+            isFocused={isFocused}
+            spec={spec}
+            moves={moves}
+            banner={banner}
+            mode={mode}
             aimDirection={aimDirection}
-            disabled={busy || mode !== "playing"}
-            onAimChange={applyAim}
-            onTrigger={executeShutter}
+            busy={busy}
+            canUndo={history.length > 0}
+            canvasRef={canvasRef}
+            onTogglePicker={() => setPickerOpen((v) => !v)}
+            onBoardPointerDown={handleBoardPointerDown}
+            onBoardPointerUp={handleBoardPointerUp}
+            onUndo={handleUndo}
+            onShutter={executeShutter}
+            onRestart={() => loadLevel(levelIdx)}
+            onHint={() =>
+              flashBanner(
+                expanded
+                  ? "直接滑动表盘，或点顶栏陀螺仪按钮"
+                  : "拖动陀螺仪或直接滑动表盘",
+                1200,
+              )
+            }
           />
 
-          <button
-            type="button"
-            onClick={() => stageRef.current?.focus({ preventScroll: true })}
+          {/* Right Side: Tactile Gyroscope Controller */}
+          <div
             className={cn(
-              "mt-5 w-full rounded-2xl border px-4 py-3.5 text-left text-xs leading-6 transition-all cursor-pointer",
-              expanded && "max-lg:hidden",
-              isFocused
-                ? "border-[#e7c27a]/80 bg-[#fbf6ea] text-[#5c4418] shadow-[0_6px_18px_rgba(231,194,122,0.22)]"
-                : "border-border/80 bg-[#f5f5f7] text-muted-foreground hover:border-[#e7c27a]/45",
+              "w-full max-w-[300px]",
+              expanded &&
+                "shrink-0 self-center lg:self-center max-lg:h-[192px] max-lg:overflow-hidden",
+              expanded && !mobileGyroOpen && "max-lg:hidden",
             )}
           >
-            <div className="mb-1 flex items-center gap-2 font-semibold">
-              <span
-                className={cn(
-                  "inline-block h-2 w-2 rounded-full transition-colors",
-                  isFocused
-                    ? "bg-[#cfa34f] shadow-[0_0_8px_rgba(207,163,79,0.9)]"
-                    : "bg-black/20",
-                )}
+            <div
+              className={cn(
+                "flex flex-col items-center",
+                expanded && "max-lg:origin-top max-lg:scale-[0.74]",
+              )}
+            >
+              <GyroController
+                aimDirection={aimDirection}
+                disabled={busy || mode !== "playing"}
+                compact={expanded}
+                onAimChange={applyAim}
+                onTrigger={executeShutter}
               />
-              <span className={isFocused ? "text-[#1d1d1f]" : "text-foreground"}>
-                {isFocused ? "已聚焦 · 操控已激活" : "点击表盘聚焦 · 启用键盘操控"}
-              </span>
+
+              <button
+                type="button"
+                onClick={() => stageRef.current?.focus({ preventScroll: true })}
+                className={cn(
+                  "mt-5 w-full rounded-2xl border px-4 py-3.5 text-left text-xs leading-6 transition-all cursor-pointer",
+                  expanded && "max-lg:hidden",
+                  isFocused
+                    ? "border-[#e7c27a]/80 bg-[#fbf6ea] text-[#5c4418] shadow-[0_6px_18px_rgba(231,194,122,0.22)]"
+                    : "border-border/80 bg-[#f5f5f7] text-muted-foreground hover:border-[#e7c27a]/45",
+                )}
+              >
+                <div className="mb-1 flex items-center gap-2 font-semibold">
+                  <span
+                    className={cn(
+                      "inline-block h-2 w-2 rounded-full transition-colors",
+                      isFocused
+                        ? "bg-[#cfa34f] shadow-[0_0_8px_rgba(207,163,79,0.9)]"
+                        : "bg-black/20",
+                    )}
+                  />
+                  <span className={isFocused ? "text-[#1d1d1f]" : "text-foreground"}>
+                    {isFocused ? "已聚焦 · 操控已激活" : "点击表盘聚焦 · 启用键盘操控"}
+                  </span>
+                </div>
+                <p>
+                  聚焦时可直接在表盘上滑动（Swipe）操作，也支持键盘 ↑ ↓ ← → 方向键瞄准、空格键落下。
+                </p>
+              </button>
             </div>
-            <p>
-              聚焦时可直接在表盘上滑动（Swipe）操作，也支持键盘 ↑ ↓ ← → 方向键瞄准、空格键落下。
-            </p>
-          </button>
           </div>
         </div>
       </div>

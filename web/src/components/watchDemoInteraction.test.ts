@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  BOARD_LOGICAL_H,
+  BOARD_LOGICAL_W,
+  computeBoardCanvasScale,
+} from "@/game/renderer";
+import {
   resolvePointerRelease,
   shouldInterceptActivationKey,
   shouldPlayAimCue,
@@ -89,5 +94,24 @@ describe("aim cue", () => {
     expect(shouldPlayAimCue("right", "right")).toBe(false);
     expect(shouldPlayAimCue("right", null)).toBe(false);
     expect(shouldPlayAimCue(null, null)).toBe(false);
+  });
+});
+
+describe("computeBoardCanvasScale", () => {
+  it("scales proportionally with fullscreen board size and devicePixelRatio", () => {
+    expect(
+      computeBoardCanvasScale(BOARD_LOGICAL_W * 1.5, BOARD_LOGICAL_H * 2, 2),
+    ).toBeCloseTo(3);
+  });
+
+  it("never drops below 1x logical resolution on compact mobile watches", () => {
+    expect(computeBoardCanvasScale(220, 200, 1)).toBe(1);
+    expect(computeBoardCanvasScale(220, 200, 2)).toBeCloseTo(
+      (200 / BOARD_LOGICAL_H) * 2,
+    );
+  });
+
+  it("clamps extreme backing-store multipliers to 6x", () => {
+    expect(computeBoardCanvasScale(4000, 4000, 3)).toBe(6);
   });
 });

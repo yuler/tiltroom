@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 interface GyroControllerProps {
   aimDirection: Direction | null;
   disabled?: boolean;
+  compact?: boolean;
   onAimChange: (dir: Direction | null, tiltVector: { x: number; y: number }) => void;
   onTrigger: (dir: Direction) => void;
 }
@@ -44,6 +45,7 @@ function GyroIcon({ className }: { className?: string }) {
 export function GyroController({
   aimDirection,
   disabled = false,
+  compact = false,
   onAimChange,
   onTrigger,
 }: GyroControllerProps) {
@@ -272,7 +274,12 @@ export function GyroController({
         </div>
       </div>
 
-      <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
+      <p
+        className={cn(
+          "mt-3 text-center text-xs leading-5 text-muted-foreground",
+          compact && "max-lg:hidden",
+        )}
+      >
         支持拖拽松手 · 单击方向后再点落下 · 键盘方向键 + 空格
       </p>
     </div>
