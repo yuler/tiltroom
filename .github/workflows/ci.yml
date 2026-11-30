@@ -15,9 +15,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect CI scope
+    runs-on: ubuntu-latest
+    outputs:
+      scripts: ${{ steps.scope.outputs.scripts }}
+      web: ${{ steps.scope.outputs.web }}
+      watch: ${{ steps.scope.outputs.watch }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Classify changed paths
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: node .github/scripts/ci-scope.mjs
+
   script-tests:
     name: Script & Release Tests
+    needs: changes
+    if: needs.changes.outputs.scripts == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
 
@@ -34,18 +58,18 @@ jobs:
 
   web-build:
     name: Web Typecheck, Test & Build
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: web
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install web dependencies
-        run: bun install --frozen-lockfile
+      - name: Set up web toolchain
+        uses: ./.github/actions/setup-web
 
       - name: Typecheck web
         run: bun run typecheck
@@ -58,6 +82,8 @@ jobs:
 
   detect-watch:
     name: Detect watchOS Project
+    needs: changes
+    if: needs.changes.outputs.watch == 'true'
     runs-on: ubuntu-latest
     outputs:
       has_watch_project: ${{ steps.check.outputs.has_watch_project }}
@@ -73,8 +99,11 @@ jobs:
 
   watch-build:
     name: watchOS Build & Test
-    needs: detect-watch
-    if: needs.detect-watch.outputs.has_watch_project == 'true'
+    needs: [changes, detect-watch]
+    if: >-
+      needs.changes.outputs.watch == 'true' &&
+      needs.detect-watch.result == 'success' &&
+      needs.detect-watch.outputs.has_watch_project == 'true'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -82,8 +111,8 @@ jobs:
         with:
           fetch-tags: true
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Set up XcodeGen
+        uses: ./.github/actions/setup-xcodegen
 
       - name: Generate Xcode project
         run: ./scripts/watch-xcodegen.sh

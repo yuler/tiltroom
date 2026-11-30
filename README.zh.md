@@ -29,6 +29,6 @@
 | Internal Test | `Internal`（免 Beta 审核，构建处理完即装） |
 | External Link | https://testflight.apple.com/join/tFEsQYTf |
 
-- **CI 校验**（[.github/workflows/ci.yml](./.github/workflows/ci.yml)）：PR / `main` 推送自动校验发版脚本与 watchOS 工程构建。
+- **CI 校验**（[.github/workflows/ci.yml](./.github/workflows/ci.yml)）：PR / `main` 推送先判断改动范围。发版脚本、Web 构建、watchOS 构建只在对应文件有改动时运行。只改文档时，范围检查通过后即结束。
 - **自动发版与 TestFlight**（[.github/workflows/release.yml](./.github/workflows/release.yml) + [.github/workflows/watch-release.yml](./.github/workflows/watch-release.yml)）：`watch/` 或发版脚本改动合入 `main` 且 CI 通过后，自动递增 SemVer、在 macOS runner 手动分发签名并导出 `.ipa`、通过 `asc builds upload` 直传 TestFlight，成功后再原子打 `v*` Tag 并发布 GitHub Release。
 - **环境检查**：运行 `./scripts/setup-testflight.sh check` 检查本地 `asc`、`gh` 与 `.env`（参考 [.env.example](./.env.example)）。

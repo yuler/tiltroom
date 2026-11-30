@@ -29,6 +29,6 @@ This repo signs, archives, uploads to TestFlight, and tags releases on a **GitHu
 | Internal Test | `Internal` (no Beta App Review; installs once processed)  |
 | External Link | https://testflight.apple.com/join/tFEsQYTf                |
 
-- **CI** ([.github/workflows/ci.yml](./.github/workflows/ci.yml)): Pull requests and pushes to `main` check the release scripts and the watchOS build.
+- **CI** ([.github/workflows/ci.yml](./.github/workflows/ci.yml)): Pull requests and pushes to `main` classify the diff first. Script tests, the web build, and the watchOS build run only when their files changed. A docs-only change stops after that check.
 - **Release and TestFlight** ([.github/workflows/release.yml](./.github/workflows/release.yml) + [.github/workflows/watch-release.yml](./.github/workflows/watch-release.yml)): After `watch/` or the release scripts land on `main` and CI passes, the workflow bumps SemVer, signs with manual distribution on a macOS runner, exports an `.ipa`, and uploads it with `asc builds upload`. On success it creates the `v*` tag and the GitHub Release in one step.
 - **Environment check**: Run `./scripts/setup-testflight.sh check` to verify local `asc`, `gh`, and `.env` (see [.env.example](./.env.example)).
