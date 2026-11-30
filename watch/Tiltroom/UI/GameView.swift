@@ -84,6 +84,11 @@ public struct GameView: View {
                     Haptics.lockDirection()
                 }
             }
+            sensor.onChargeTriggered = { dir in
+                guard !wakePolicy.isWakeTapGuarded() else { return }
+                Haptics.chargeTriggered()
+                game.commit(dir)
+            }
             syncSensorState()
         }
         .onDisappear {
@@ -94,6 +99,18 @@ public struct GameView: View {
         }
         .onChange(of: isLuminanceReduced) { _, _ in
             syncSensorState()
+        }
+        .onChange(of: game.mode) { _, _ in
+            syncChargingAllowed()
+        }
+        .onChange(of: game.isAnimating) { _, _ in
+            syncChargingAllowed()
+        }
+        .onChange(of: showingLevels) { _, _ in
+            syncChargingAllowed()
+        }
+        .onChange(of: showingSplash) { _, _ in
+            syncChargingAllowed()
         }
         .onChange(of: game.moveCount) { _, newCount in
             if newCount > 0 && !game.hasCompletedOnboarding {
@@ -149,6 +166,7 @@ public struct GameView: View {
                 frame: game.renderFrame,
                 lockedDirection: sensor.lockedDirection,
                 tiltIntensity: sensor.tiltIntensity,
+                chargeProgress: sensor.chargeProgress,
                 isDimmed: isLuminanceReduced
             )
             .contentShape(Rectangle())
@@ -230,14 +248,37 @@ public struct GameView: View {
             .buttonStyle(.plain)
             .tiltroomPrimaryHandGesture()
         } else if let dir = sensor.lockedDirection, game.mode == .playing {
+            let progress = sensor.isHoldToFillEnabled
+                ? min(1, max(0, sensor.chargeProgress))
+                : 1.0
+            let title = "\(dir.arrowSymbol) 落下"
             Button {
                 fireShutter()
             } label: {
-                Text("\(dir.arrowSymbol) 落下")
-                    .font(.system(size: 12, weight: .bold))
-                    .frame(maxWidth: .infinity, minHeight: 23)
-                    .background(gold, in: Capsule())
-                    .foregroundStyle(Color(red: 0.10, green: 0.08, blue: 0.05))
+                ZStack {
+                    Text(title)
+                        .font(.system(size: 12, weight: .bold))
+                        .frame(maxWidth: .infinity, minHeight: 23)
+                        .background(gold.opacity(0.24))
+                        .foregroundStyle(Color(red: 0.98, green: 0.92, blue: 0.78))
+
+                    Text(title)
+                        .font(.system(size: 12, weight: .bold))
+                        .frame(maxWidth: .infinity, minHeight: 23)
+                        .background(gold)
+                        .foregroundStyle(Color(red: 0.10, green: 0.08, blue: 0.05))
+                        .mask(alignment: .leading) {
+                            GeometryReader { geo in
+                                Rectangle()
+                                    .frame(width: geo.size.width * CGFloat(progress), height: geo.size.height)
+                            }
+                        }
+                }
+                .clipShape(Capsule())
+                .overlay(
+                    Capsule()
+                        .stroke(gold.opacity(0.45), lineWidth: 1)
+                )
             }
             .buttonStyle(.plain)
             .tiltroomPrimaryHandGesture()
@@ -269,6 +310,7 @@ public struct GameView: View {
             } else {
                 dir = dy > 0 ? .down : .up
             }
+            sensor.markShutterFired()
             game.commit(dir)
             return
         }
@@ -290,6 +332,7 @@ public struct GameView: View {
             return
         }
         if let dir = sensor.directionForShutter() {
+            sensor.markShutterFired()
             game.commit(dir)
         } else {
             Haptics.noOp()
@@ -298,6 +341,7 @@ public struct GameView: View {
     }
 
     private func syncSensorState() {
+        syncChargingAllowed()
         if scenePhase == .active && !isLuminanceReduced && !showingSplash {
             let shouldRecalibrate = wakePolicy.markResumed()
             sensor.start(recalibrate: shouldRecalibrate)
@@ -307,6 +351,14 @@ public struct GameView: View {
             }
             sensor.stop()
         }
+    }
+
+    private func syncChargingAllowed() {
+        sensor.isChargingAllowed = game.mode == .playing
+            && !game.isAnimating
+            && !showingLevels
+            && !showingSplash
+            && !isLuminanceReduced
     }
 }
 

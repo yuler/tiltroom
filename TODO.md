@@ -9,9 +9,9 @@ Scope: Watch-only (`watch/Tiltroom`) improvements toward App Store v1 release (f
 
 ## 2. Gravity Controls (Hold-to-Fill Confirmation)
 
-- [ ] **Auto-charge on locked direction**: When wrist tilt locks a direction, automatically charge a confirmation timer (~0.65s default) and trigger the slide when full, enabling one-handed motion-only play.
-- [ ] **Coexist with manual shutter & prevent double-slides**: Keep tap, Double Tap (`handGestureShortcut`), and board swipe working to fire early during charge; after any auto-triggered slide, require returning the wrist to neutral before arming the next charge.
-- [ ] **Dual visual & haptic charge feedback**: Show charge progress simultaneously on the active board-edge glow bar (`BoardCanvasView`) and inside the bottom primary shutter capsule (`GameView`), with distinct haptic feedback on lock and full-charge trigger.
+- [x] **Auto-charge on locked direction**: When wrist tilt locks a direction, automatically charge a confirmation timer (~0.65s default) and trigger the slide when full, enabling one-handed motion-only play.
+- [x] **Coexist with manual shutter & prevent double-slides**: Keep tap, Double Tap (`handGestureShortcut`), and board swipe working to fire early during charge; after any auto-triggered slide, require returning the wrist to neutral before arming the next charge.
+- [x] **Dual visual & haptic charge feedback**: Show charge progress simultaneously on the active board-edge glow bar (`BoardCanvasView`) and inside the bottom primary shutter capsule (`GameView`), with distinct haptic feedback on lock and full-charge trigger.
 
 ## 3. Watch Settings Screen & Audio
 

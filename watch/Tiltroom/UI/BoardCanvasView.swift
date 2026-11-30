@@ -5,6 +5,7 @@ public struct BoardCanvasView: View {
     public let frame: MoveFrame
     public let lockedDirection: Direction?
     public let tiltIntensity: Double
+    public let chargeProgress: Double
     public let isDimmed: Bool
 
     public init(
@@ -12,12 +13,14 @@ public struct BoardCanvasView: View {
         frame: MoveFrame,
         lockedDirection: Direction?,
         tiltIntensity: Double,
+        chargeProgress: Double = 0,
         isDimmed: Bool
     ) {
         self.level = level
         self.frame = frame
         self.lockedDirection = lockedDirection
         self.tiltIntensity = tiltIntensity
+        self.chargeProgress = chargeProgress
         self.isDimmed = isDimmed
     }
 
@@ -215,11 +218,15 @@ public struct BoardCanvasView: View {
 
             // Active gravity edge glow inset along the board edge so it stays visible edge-to-edge
             if let dir = lockedDirection, !isDimmed {
-                let glowAlpha = 0.62 + 0.38 * min(1, max(0, tiltIntensity))
+                let clampedCharge = min(1, max(0, chargeProgress))
+                let clampedTilt = min(1, max(0, tiltIntensity))
+                let baseAlpha = clampedCharge > 0
+                    ? (0.28 + 0.14 * clampedTilt)
+                    : (0.62 + 0.38 * clampedTilt)
                 let barThickness: CGFloat = 3.5
                 let inset: CGFloat = 1.0
                 let spanInset: CGFloat = 6.0
-                let glowColor = Color(red: 0.906, green: 0.761, blue: 0.478).opacity(glowAlpha)
+                let baseColor = Color(red: 0.906, green: 0.761, blue: 0.478).opacity(baseAlpha)
                 let barRect: CGRect
                 switch dir {
                 case .up:
@@ -231,7 +238,31 @@ public struct BoardCanvasView: View {
                 case .right:
                     barRect = CGRect(x: ox + boardW - barThickness - inset, y: oy + spanInset, width: barThickness, height: max(0, boardH - spanInset * 2))
                 }
-                context.fill(Path(roundedRect: barRect, cornerRadius: 2), with: .color(glowColor))
+                context.fill(Path(roundedRect: barRect, cornerRadius: 2), with: .color(baseColor))
+
+                if clampedCharge > 0 {
+                    let chargeRect: CGRect
+                    switch dir {
+                    case .up, .down:
+                        let fillW = barRect.width * CGFloat(clampedCharge)
+                        chargeRect = CGRect(
+                            x: barRect.midX - fillW / 2,
+                            y: barRect.minY,
+                            width: fillW,
+                            height: barRect.height
+                        )
+                    case .left, .right:
+                        let fillH = barRect.height * CGFloat(clampedCharge)
+                        chargeRect = CGRect(
+                            x: barRect.minX,
+                            y: barRect.midY - fillH / 2,
+                            width: barRect.width,
+                            height: fillH
+                        )
+                    }
+                    let chargeColor = Color(red: 1.0, green: 0.875, blue: 0.56).opacity(0.96)
+                    context.fill(Path(roundedRect: chargeRect, cornerRadius: 2), with: .color(chargeColor))
+                }
             }
         }
     }

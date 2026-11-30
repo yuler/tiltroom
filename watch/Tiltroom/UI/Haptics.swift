@@ -6,6 +6,10 @@ public enum Haptics {
         WKInterfaceDevice.current().play(.click)
     }
 
+    public static func chargeTriggered() {
+        WKInterfaceDevice.current().play(.start)
+    }
+
     public static func slideSettle() {
         WKInterfaceDevice.current().play(.directionDown)
     }
