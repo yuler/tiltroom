@@ -47,8 +47,8 @@ jobs:
             exit 1
           fi
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Set up XcodeGen
+        uses: ./.github/actions/setup-xcodegen
 
       - name: Check secrets
         env:

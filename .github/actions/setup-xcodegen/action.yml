@@ -1,0 +1,42 @@
+name: Set up XcodeGen
+description: Install a pinned XcodeGen binary, restored from cache when the version key hits.
+
+inputs:
+  version:
+    description: XcodeGen release version
+    required: false
+    default: "2.49.0"
+
+runs:
+  using: composite
+  steps:
+    - name: Restore XcodeGen cache
+      id: cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.local/xcodegen
+        key: xcodegen-${{ runner.os }}-${{ inputs.version }}
+
+    - name: Download XcodeGen
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        XCODEGEN_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        tmp="$(mktemp -d)"
+        trap 'rm -rf "$tmp"' EXIT
+        curl -fsSL --proto '=https' --proto-redir '=https' --tlsv1.2 \
+          -o "$tmp/xcodegen.zip" \
+          "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+        unzip -q "$tmp/xcodegen.zip" -d "$tmp/out"
+        test -x "$tmp/out/xcodegen/bin/xcodegen"
+        mkdir -p "$HOME/.local"
+        rm -rf "$HOME/.local/xcodegen"
+        mv "$tmp/out/xcodegen" "$HOME/.local/xcodegen"
+
+    - name: Add XcodeGen to PATH
+      shell: bash
+      run: |
+        test -x "$HOME/.local/xcodegen/bin/xcodegen"
+        echo "$HOME/.local/xcodegen/bin" >> "$GITHUB_PATH"

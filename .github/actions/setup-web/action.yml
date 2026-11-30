@@ -1,0 +1,21 @@
+name: Set up web
+description: Install Bun and restore the web package cache keyed by bun.lock.
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Bun
+      uses: oven-sh/setup-bun@v2
+
+    - name: Restore Bun package cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.bun/install/cache
+        key: bun-store-${{ runner.os }}-${{ hashFiles('web/bun.lock') }}
+        restore-keys: |
+          bun-store-${{ runner.os }}-
+
+    - name: Install web dependencies
+      shell: bash
+      working-directory: web
+      run: bun install --frozen-lockfile
