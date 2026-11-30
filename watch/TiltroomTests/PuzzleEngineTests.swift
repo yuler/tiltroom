@@ -158,6 +158,10 @@ final class PuzzleEngineTests: XCTestCase {
 
     @MainActor
     func testGameControllerManualAdvanceAndTitleAnnouncement() async throws {
+        let previousSoundEnabled = SoundEffects.isEnabled
+        SoundEffects.isEnabled = false
+        defer { SoundEffects.isEnabled = previousSoundEnabled }
+
         let suiteName = "cc.yuler.tiltroom.tests.gamecontroller.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
@@ -169,9 +173,9 @@ final class PuzzleEngineTests: XCTestCase {
                 enName: "First",
                 par: 1,
                 grid: [
-                    "####",
-                    "#MD#",
-                    "####",
+                    "#####",
+                    "#MKD#",
+                    "#####",
                 ],
                 solution: [.right]
             ),
@@ -181,9 +185,9 @@ final class PuzzleEngineTests: XCTestCase {
                 enName: "Second",
                 par: 1,
                 grid: [
-                    "####",
-                    "#MD#",
-                    "####",
+                    "#####",
+                    "#MKD#",
+                    "#####",
                 ],
                 solution: [.right]
             ),
@@ -198,7 +202,9 @@ final class PuzzleEngineTests: XCTestCase {
 
         // Winning stays in .won instead of auto-advancing.
         controller.commit(.right)
-        try await Task.sleep(nanoseconds: 250_000_000)
+        for _ in 0..<25 where controller.isAnimating {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
         XCTAssertEqual(controller.mode, .won)
         XCTAssertEqual(controller.levelIndex, 0)
 
