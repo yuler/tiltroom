@@ -1,8 +1,10 @@
 import SwiftUI
+import WatchKit
 
 public struct GameView: View {
     @StateObject private var game = GameController()
     @StateObject private var sensor = TiltShutterSensor()
+    @StateObject private var settingsController = SettingsController()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
@@ -24,15 +26,26 @@ public struct GameView: View {
             && game.moveCount == 0
     }
 
+    private var topBarMaxWidth: CGFloat {
+        max(96, WKInterfaceDevice.current().screenBounds.width - 66)
+    }
+
     public var body: some View {
         ZStack {
-            VStack(spacing: 0) {
-                headerBar
-                boardArea
-                footerBar
+            NavigationStack {
+                VStack(spacing: 0) {
+                    boardArea
+                    footerBar
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(bg.ignoresSafeArea())
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        topBarCapsule
+                    }
+                }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(bg.ignoresSafeArea())
 
             if showingSplash {
                 SplashOverlayView {
@@ -48,6 +61,7 @@ public struct GameView: View {
                 levels: game.levels,
                 currentIndex: game.levelIndex,
                 bestMovesByLevelId: game.progress.bestMovesByLevelId,
+                settingsController: settingsController,
                 onSelect: { idx in
                     showingLevels = false
                     game.selectLevel(index: idx)
@@ -57,25 +71,41 @@ public struct GameView: View {
                     showingLevels = false
                     sensor.recalibrate()
                     Haptics.recalibrated()
-                    game.showHint("已归零")
+                    game.showHint(String(localized: "已归零"))
                 },
                 onShowGuide: {
                     showingLevels = false
                     game.restartOnboarding()
                     sensor.recalibrate()
+                },
+                onResetProgress: {
+                    showingLevels = false
+                    game.resetAllProgress()
+                    sensor.recalibrate()
+                    game.showHint(String(localized: "进度已重置"))
                 }
             )
         }
         .onAppear {
+            applySettings(settingsController.settings)
             sensor.onDirectionLocked = { _ in
                 if game.mode == .playing && !game.isAnimating {
                     Haptics.lockDirection()
+                    SoundEffects.play(.aim)
                 }
+            }
+            sensor.onChargeTriggered = { dir in
+                guard !wakePolicy.isWakeTapGuarded() else { return }
+                Haptics.chargeTriggered()
+                game.commit(dir)
             }
             syncSensorState()
         }
         .onDisappear {
             sensor.stop()
+        }
+        .onChange(of: settingsController.settings) { _, newSettings in
+            applySettings(newSettings)
         }
         .onChange(of: scenePhase) { _, _ in
             syncSensorState()
@@ -83,42 +113,63 @@ public struct GameView: View {
         .onChange(of: isLuminanceReduced) { _, _ in
             syncSensorState()
         }
+        .onChange(of: game.mode) { _, _ in
+            syncChargingAllowed()
+        }
+        .onChange(of: game.isAnimating) { _, _ in
+            syncChargingAllowed()
+        }
+        .onChange(of: showingLevels) { _, _ in
+            syncChargingAllowed()
+        }
+        .onChange(of: showingSplash) { _, _ in
+            syncChargingAllowed()
+        }
         .onChange(of: game.moveCount) { _, newCount in
             if newCount > 0 && !game.hasCompletedOnboarding {
                 game.completeOnboarding()
-                game.showHint("上手了! 也可滑动棋盘")
+                game.showHint(String(localized: "上手了! 也可滑动棋盘"))
             }
         }
     }
 
-    private var headerBar: some View {
-        HStack(spacing: 4) {
-            Button {
-                showingLevels = true
-            } label: {
-                HStack(spacing: 3) {
-                    Text("\(game.currentSpec.id)")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundStyle(gold)
-                    Text(game.currentSpec.name)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.9))
-                        .lineLimit(1)
-                }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(Color.white.opacity(0.10), in: Capsule())
+    private var topBarCapsule: some View {
+        Button {
+            showingLevels = true
+        } label: {
+            HStack(spacing: 3) {
+                Text("\(game.currentSpec.id)")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundStyle(gold)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .layoutPriority(2)
+
+                Text(game.currentSpec.localizedName)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .layoutPriority(0)
+
+                Text("·")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.45))
+                    .fixedSize(horizontal: true, vertical: false)
+                    .layoutPriority(2)
+
+                Text("\(game.moveCount)/\(game.currentSpec.par)")
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(game.moveCount <= game.currentSpec.par ? gold : .secondary)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .layoutPriority(2)
             }
-            .buttonStyle(.plain)
-
-            Spacer(minLength: 2)
-
-            Text("\(game.moveCount)/\(game.currentSpec.par)")
-                .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .foregroundStyle(game.moveCount <= game.currentSpec.par ? gold : .secondary)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(Color.white.opacity(0.12), in: Capsule())
         }
-        .padding(.horizontal, 6)
-        .padding(.bottom, 1)
+        .buttonStyle(.plain)
+        .frame(maxWidth: topBarMaxWidth, alignment: .leading)
+        .opacity(isLuminanceReduced ? 0.5 : 1.0)
     }
 
     private var boardArea: some View {
@@ -128,6 +179,7 @@ public struct GameView: View {
                 frame: game.renderFrame,
                 lockedDirection: sensor.lockedDirection,
                 tiltIntensity: sensor.tiltIntensity,
+                chargeProgress: sensor.chargeProgress,
                 isDimmed: isLuminanceReduced
             )
             .contentShape(Rectangle())
@@ -209,14 +261,37 @@ public struct GameView: View {
             .buttonStyle(.plain)
             .tiltroomPrimaryHandGesture()
         } else if let dir = sensor.lockedDirection, game.mode == .playing {
+            let progress = sensor.isHoldToFillEnabled
+                ? min(1, max(0, sensor.chargeProgress))
+                : 1.0
+            let title = "\(dir.arrowSymbol) \(String(localized: "落下"))"
             Button {
                 fireShutter()
             } label: {
-                Text("\(dir.arrowSymbol) 落下")
-                    .font(.system(size: 12, weight: .bold))
-                    .frame(maxWidth: .infinity, minHeight: 23)
-                    .background(gold, in: Capsule())
-                    .foregroundStyle(Color(red: 0.10, green: 0.08, blue: 0.05))
+                ZStack {
+                    Text(title)
+                        .font(.system(size: 12, weight: .bold))
+                        .frame(maxWidth: .infinity, minHeight: 23)
+                        .background(gold.opacity(0.24))
+                        .foregroundStyle(Color(red: 0.98, green: 0.92, blue: 0.78))
+
+                    Text(title)
+                        .font(.system(size: 12, weight: .bold))
+                        .frame(maxWidth: .infinity, minHeight: 23)
+                        .background(gold)
+                        .foregroundStyle(Color(red: 0.10, green: 0.08, blue: 0.05))
+                        .mask(alignment: .leading) {
+                            GeometryReader { geo in
+                                Rectangle()
+                                    .frame(width: geo.size.width * CGFloat(progress), height: geo.size.height)
+                            }
+                        }
+                }
+                .clipShape(Capsule())
+                .overlay(
+                    Capsule()
+                        .stroke(gold.opacity(0.45), lineWidth: 1)
+                )
             }
             .buttonStyle(.plain)
             .tiltroomPrimaryHandGesture()
@@ -224,9 +299,9 @@ public struct GameView: View {
             Button {
                 sensor.recalibrate()
                 Haptics.recalibrated()
-                game.showHint("已归零")
+                game.showHint(String(localized: "已归零"))
             } label: {
-                Text(sensor.isAvailable ? "倾腕/滑动" : "滑动棋盘")
+                Text(sensor.isAvailable ? String(localized: "倾腕/滑动") : String(localized: "滑动棋盘"))
                     .font(.system(size: 11, weight: .medium))
                     .frame(maxWidth: .infinity, minHeight: 23)
                     .background(Color.white.opacity(0.08), in: Capsule())
@@ -248,6 +323,7 @@ public struct GameView: View {
             } else {
                 dir = dy > 0 ? .down : .up
             }
+            sensor.markShutterFired()
             game.commit(dir)
             return
         }
@@ -269,14 +345,24 @@ public struct GameView: View {
             return
         }
         if let dir = sensor.directionForShutter() {
+            sensor.markShutterFired()
             game.commit(dir)
         } else {
             Haptics.noOp()
-            game.showHint(sensor.isAvailable ? "先倾腕瞄准" : "请滑动棋盘")
+            SoundEffects.play(.blocked)
+            game.showHint(sensor.isAvailable ? String(localized: "先倾腕瞄准") : String(localized: "请滑动棋盘"))
         }
     }
 
+    private func applySettings(_ settings: AppSettings) {
+        SoundEffects.isEnabled = settings.soundEnabled
+        Haptics.isEnabled = settings.hapticsEnabled
+        sensor.isHoldToFillEnabled = settings.holdToFillEnabled
+        sensor.chargeDuration = settings.chargeSpeed.duration
+    }
+
     private func syncSensorState() {
+        syncChargingAllowed()
         if scenePhase == .active && !isLuminanceReduced && !showingSplash {
             let shouldRecalibrate = wakePolicy.markResumed()
             sensor.start(recalibrate: shouldRecalibrate)
@@ -286,6 +372,14 @@ public struct GameView: View {
             }
             sensor.stop()
         }
+    }
+
+    private func syncChargingAllowed() {
+        sensor.isChargingAllowed = game.mode == .playing
+            && !game.isAnimating
+            && !showingLevels
+            && !showingSplash
+            && !isLuminanceReduced
     }
 }
 

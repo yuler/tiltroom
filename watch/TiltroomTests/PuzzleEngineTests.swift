@@ -141,4 +141,34 @@ final class PuzzleEngineTests: XCTestCase {
         let veteran = try JSONDecoder().decode(LevelProgress.self, from: veteranData)
         XCTAssertTrue(veteran.hasCompletedOnboarding)
     }
+
+    func testLevelSpecLocalizedNameFollowsProvidedLocale() {
+        let spec = LevelSpec(
+            id: 1,
+            name: "第一步",
+            enName: "First Step",
+            par: 2,
+            grid: ["####", "#MD#", "####"],
+            solution: [.right]
+        )
+
+        XCTAssertEqual(spec.localizedName(for: Locale(identifier: "zh-Hans")), "第一步")
+        XCTAssertEqual(spec.localizedName(for: Locale(identifier: "zh_CN")), "第一步")
+        XCTAssertEqual(spec.localizedName(for: Locale(identifier: "en_US")), "First Step")
+        XCTAssertEqual(spec.localizedName(for: Locale(identifier: "ja_JP")), "First Step")
+
+        let fallbackSpec = LevelSpec(
+            id: 2,
+            name: "无英文名",
+            enName: nil,
+            par: 1,
+            grid: ["####", "#MD#", "####"],
+            solution: [.right]
+        )
+        XCTAssertEqual(fallbackSpec.localizedName(for: Locale(identifier: "en_US")), "无英文名")
+
+        for level in LevelCatalog.all {
+            XCTAssertFalse((level.enName ?? "").isEmpty, "Level \(level.id) missing enName")
+        }
+    }
 }

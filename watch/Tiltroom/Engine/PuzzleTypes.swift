@@ -43,10 +43,10 @@ public enum Direction: String, CaseIterable, Codable, Sendable {
 
     public var shortLabel: String {
         switch self {
-        case .up: return "上"
-        case .down: return "下"
-        case .left: return "左"
-        case .right: return "右"
+        case .up: return String(localized: "上")
+        case .down: return String(localized: "下")
+        case .left: return String(localized: "左")
+        case .right: return String(localized: "右")
         }
     }
 
@@ -63,13 +63,27 @@ public enum Direction: String, CaseIterable, Codable, Sendable {
 public struct LevelSpec: Identifiable, Hashable, Sendable {
     public let id: Int
     public let name: String
+    public let enName: String?
     public let par: Int
     public let grid: [String]
     public let solution: [Direction]
 
-    public init(id: Int, name: String, par: Int, grid: [String], solution: [Direction]) {
+    public var localizedName: String {
+        localizedName(for: .current)
+    }
+
+    public func localizedName(for locale: Locale) -> String {
+        let languageCode = locale.language.languageCode?.identifier ?? locale.identifier
+        if languageCode.lowercased().hasPrefix("zh") {
+            return name
+        }
+        return enName ?? name
+    }
+
+    public init(id: Int, name: String, enName: String? = nil, par: Int, grid: [String], solution: [Direction]) {
         self.id = id
         self.name = name
+        self.enName = enName
         self.par = par
         self.grid = grid
         self.solution = solution

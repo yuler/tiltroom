@@ -103,6 +103,7 @@ public final class GameController: ObservableObject {
         isAnimating = false
         statusBanner = nil
         Haptics.lockDirection()
+        SoundEffects.play(.undo)
     }
 
     public func commit(_ direction: Direction) {
@@ -111,7 +112,8 @@ public final class GameController: ObservableObject {
 
         if !result.didMove {
             Haptics.noOp()
-            flashBanner("无移动")
+            SoundEffects.play(.blocked)
+            flashBanner(String(localized: "无移动"))
             return
         }
 
@@ -138,26 +140,30 @@ public final class GameController: ObservableObject {
 
             if result.dead {
                 self.mode = .dead
-                self.statusBanner = "进洞了"
+                self.statusBanner = String(localized: "进洞了")
                 Haptics.dead()
+                SoundEffects.play(.fall)
             } else if result.won {
                 self.mode = .won
                 self.recordClear(moves: self.moveCount)
                 Haptics.won()
+                SoundEffects.play(.win)
                 if self.levelIndex < self.levels.count - 1 {
-                    self.statusBanner = "过关!"
+                    self.statusBanner = String(localized: "过关!")
                     try? await Task.sleep(nanoseconds: 850_000_000)
                     if !Task.isCancelled && self.mode == .won {
                         self.selectLevel(index: self.levelIndex + 1)
                     }
                 } else {
-                    self.statusBanner = "全部通关!"
+                    self.statusBanner = String(localized: "全部通关!")
                 }
             } else {
                 if result.didCollectKey {
                     Haptics.keyCollected()
+                    SoundEffects.play(.key)
                 } else {
                     Haptics.slideSettle()
+                    SoundEffects.play(.slide)
                 }
             }
         }
@@ -175,6 +181,13 @@ public final class GameController: ObservableObject {
 
     public func restartOnboarding() {
         progress.hasCompletedOnboarding = false
+        selectLevel(index: 0)
+    }
+
+    public func resetAllProgress() {
+        progress.bestMovesByLevelId = [:]
+        progress.currentLevelIndex = 0
+        store.save(progress)
         selectLevel(index: 0)
     }
 

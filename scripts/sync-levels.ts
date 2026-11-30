@@ -301,7 +301,7 @@ function main() {
     ...allLevels.map((lv) => {
       const gridLit = `[${lv.grid.map((r) => JSON.stringify(r)).join(", ")}]`;
       const solLit = `[${lv.solution.map((d) => `.${d}`).join(", ")}]`;
-      return `        LevelSpec(id: ${lv.id}, name: ${JSON.stringify(lv.name)}, par: ${lv.par}, grid: ${gridLit}, solution: ${solLit}),`;
+      return `        LevelSpec(id: ${lv.id}, name: ${JSON.stringify(lv.name)}, enName: ${JSON.stringify(lv.names.en)}, par: ${lv.par}, grid: ${gridLit}, solution: ${solLit}),`;
     }),
     "    ]",
     "}",
