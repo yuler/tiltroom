@@ -156,6 +156,67 @@ final class PuzzleEngineTests: XCTestCase {
         XCTAssertFalse(policy.markResumed(now: t0.addingTimeInterval(35.0)))
     }
 
+    @MainActor
+    func testGameControllerManualAdvanceAndTitleAnnouncement() async throws {
+        let suiteName = "cc.yuler.tiltroom.tests.gamecontroller.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let levels = [
+            LevelSpec(
+                id: 1,
+                name: "第一关",
+                enName: "First",
+                par: 1,
+                grid: [
+                    "####",
+                    "#MD#",
+                    "####",
+                ],
+                solution: [.right]
+            ),
+            LevelSpec(
+                id: 2,
+                name: "第二关",
+                enName: "Second",
+                par: 1,
+                grid: [
+                    "####",
+                    "#MD#",
+                    "####",
+                ],
+                solution: [.right]
+            ),
+        ]
+
+        let controller = GameController(levels: levels, store: ProgressStore(defaults: defaults))
+        XCTAssertTrue(controller.hasNextLevel)
+
+        // Onboarding on level 0 suppresses title announcement banner.
+        controller.selectLevel(index: 0, announceTitle: true)
+        XCTAssertNil(controller.statusBanner)
+
+        // Winning stays in .won instead of auto-advancing.
+        controller.commit(.right)
+        try await Task.sleep(nanoseconds: 250_000_000)
+        XCTAssertEqual(controller.mode, .won)
+        XCTAssertEqual(controller.levelIndex, 0)
+
+        // Advancing moves to level 2 and announces its title.
+        controller.advanceToNextLevel()
+        XCTAssertEqual(controller.levelIndex, 1)
+        XCTAssertEqual(controller.mode, .playing)
+        XCTAssertFalse(controller.hasNextLevel)
+        XCTAssertEqual(controller.statusBanner, "2 · \(levels[1].localizedName)")
+
+        // Advancing from the final level wraps back to level 1.
+        controller.completeOnboarding()
+        controller.advanceToNextLevel()
+        XCTAssertEqual(controller.levelIndex, 0)
+        XCTAssertTrue(controller.hasNextLevel)
+        XCTAssertEqual(controller.statusBanner, "1 · \(levels[0].localizedName)")
+    }
+
     func testLevelProgressDecodesLegacyPayloadWithoutOnboardingFlag() throws {
         let freshData = Data(#"{"currentLevelIndex":0,"bestMovesByLevelId":{}}"#.utf8)
         let fresh = try JSONDecoder().decode(LevelProgress.self, from: freshData)

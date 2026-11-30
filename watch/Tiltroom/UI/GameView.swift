@@ -1,8 +1,11 @@
-import Combine
 import SwiftUI
-import WatchKit
 
 public struct GameView: View {
+    private struct KeepAwakeTaskKey: Equatable {
+        let enabled: Bool
+        let token: Int
+    }
+
     @StateObject private var game = GameController()
     @StateObject private var sensor = TiltShutterSensor()
     @StateObject private var settingsController = SettingsController()
@@ -14,8 +17,8 @@ public struct GameView: View {
     @State private var showingSplash = true
     @State private var wakePolicy = ScreenWakePolicy()
     @State private var showingKeepAwakeNudge = false
+    @State private var touchActivityToken = 0
 
-    private let keepAwakeTimer = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
     private let gold = Color(red: 0.906, green: 0.761, blue: 0.478)
     private let bg = Color(red: 0.078, green: 0.067, blue: 0.055)
 
@@ -139,19 +142,32 @@ public struct GameView: View {
         .onChange(of: game.isAnimating) { _, _ in
             syncChargingAllowed()
         }
-        .onChange(of: showingLevels) { _, _ in
+        .onChange(of: showingLevels) { _, isPresented in
+            if !isPresented {
+                recordTouchActivity()
+            }
             syncChargingAllowed()
         }
-        .onChange(of: showingSettings) { _, _ in
+        .onChange(of: showingSettings) { _, isPresented in
+            if !isPresented {
+                recordTouchActivity()
+            }
             syncChargingAllowed()
         }
         .onChange(of: showingSplash) { _, _ in
             syncChargingAllowed()
         }
-        .onReceive(keepAwakeTimer) { now in
-            let nextNudge = shouldMonitorKeepAwake && wakePolicy.shouldShowKeepAwakeNudge(now: now)
-            if showingKeepAwakeNudge != nextNudge {
-                showingKeepAwakeNudge = nextNudge
+        .task(id: KeepAwakeTaskKey(enabled: shouldMonitorKeepAwake, token: touchActivityToken)) {
+            guard shouldMonitorKeepAwake else {
+                showingKeepAwakeNudge = false
+                return
+            }
+            showingKeepAwakeNudge = false
+            let delay = UInt64(max(0, wakePolicy.keepAwakeNudgeThreshold) * 1_000_000_000)
+            try? await Task.sleep(nanoseconds: delay)
+            guard !Task.isCancelled, shouldMonitorKeepAwake else { return }
+            if wakePolicy.shouldShowKeepAwakeNudge() {
+                showingKeepAwakeNudge = true
             }
         }
         .onChange(of: game.moveCount) { _, newCount in
@@ -194,6 +210,8 @@ public struct GameView: View {
                         .font(.system(size: 11, weight: .semibold, design: .monospaced))
                         .foregroundStyle(game.moveCount <= game.currentSpec.par ? gold : .secondary)
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
                 .fixedSize(horizontal: true, vertical: false)
                 .padding(.horizontal, 8)
                 .frame(height: 24)
@@ -351,6 +369,9 @@ public struct GameView: View {
             } label: {
                 Text("点一下防息屏")
                     .font(.system(size: 11, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .padding(.horizontal, 6)
                     .frame(maxWidth: .infinity, minHeight: 23)
                     .background(gold.opacity(0.18), in: Capsule())
                     .overlay(
@@ -415,6 +436,9 @@ public struct GameView: View {
     }
 
     private func advanceAfterWin() {
+        if wakePolicy.isWakeTapGuarded() {
+            return
+        }
         recordTouchActivity()
         game.advanceToNextLevel()
         sensor.recalibrate()
@@ -422,6 +446,7 @@ public struct GameView: View {
 
     private func recordTouchActivity() {
         wakePolicy.markTouchActivity()
+        touchActivityToken &+= 1
         if showingKeepAwakeNudge {
             showingKeepAwakeNudge = false
         }
@@ -452,6 +477,7 @@ public struct GameView: View {
         syncChargingAllowed()
         if scenePhase == .active && !isLuminanceReduced && !showingSplash {
             let shouldRecalibrate = wakePolicy.markResumed()
+            touchActivityToken &+= 1
             showingKeepAwakeNudge = false
             sensor.start(recalibrate: shouldRecalibrate)
         } else {
