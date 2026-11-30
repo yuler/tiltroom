@@ -1,7 +1,7 @@
 name: Tiltroom
 options:
   bundleIdPrefix: cc.yuler
-  developmentLanguage: en
+  developmentLanguage: zh-Hans
   deploymentTarget:
     watchOS: "10.0"
     iOS: "17.0"

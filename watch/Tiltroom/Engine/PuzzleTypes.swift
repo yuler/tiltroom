@@ -69,8 +69,12 @@ public struct LevelSpec: Identifiable, Hashable, Sendable {
     public let solution: [Direction]
 
     public var localizedName: String {
-        let preferred = Locale.preferredLanguages.first ?? ""
-        if preferred.hasPrefix("zh") {
+        localizedName(for: .current)
+    }
+
+    public func localizedName(for locale: Locale) -> String {
+        let languageCode = locale.language.languageCode?.identifier ?? locale.identifier
+        if languageCode.lowercased().hasPrefix("zh") {
             return name
         }
         return enName ?? name
