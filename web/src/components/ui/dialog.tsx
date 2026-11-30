@@ -10,8 +10,11 @@ export const DialogClose = BaseDialog.Close;
 export function DialogContent({
   className,
   children,
+  closeLabel = "Close",
   ...props
-}: ComponentPropsWithoutRef<typeof BaseDialog.Popup>) {
+}: ComponentPropsWithoutRef<typeof BaseDialog.Popup> & {
+  closeLabel?: string;
+}) {
   return (
     <BaseDialog.Portal>
       <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs transition-opacity" />
@@ -24,7 +27,7 @@ export function DialogContent({
       >
         {children}
         <BaseDialog.Close
-          aria-label="关闭"
+          aria-label={closeLabel}
           className="absolute right-5 top-5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/5 text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground cursor-pointer"
         >
           <X className="h-4 w-4" />

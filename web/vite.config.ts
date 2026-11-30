@@ -3,10 +3,11 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import agentcue from "agentcue/vite";
 import { defineConfig } from "vite";
+import { i18nStaticPagesPlugin } from "./vite-i18n-pages";
 
 export default defineConfig({
   base: "/",
-  plugins: [react(), tailwindcss(), agentcue()],
+  plugins: [react(), tailwindcss(), agentcue(), i18nStaticPagesPlugin()],
   resolve: {
     alias: {
       "@": resolve(__dirname, "./src"),
@@ -16,9 +17,6 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, "index.html"),
-        privacy: resolve(__dirname, "privacy/index.html"),
-        terms: resolve(__dirname, "terms/index.html"),
-        support: resolve(__dirname, "support/index.html"),
       },
     },
   },

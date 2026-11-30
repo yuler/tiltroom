@@ -11,6 +11,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { LevelSpec } from "@/game/levels";
+import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 interface WatchDemoToolbarProps {
@@ -46,6 +47,10 @@ export function WatchDemoToolbar({
   onToggleMobileGyro,
   onToggleExpanded,
 }: WatchDemoToolbarProps) {
+  const { locale, t } = useI18n();
+  const tb = t.demo.toolbar;
+  const levelName = spec.names[locale];
+
   return (
     <div
       className={cn(
@@ -54,9 +59,9 @@ export function WatchDemoToolbar({
       )}
     >
       <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-2.5">
-        <Badge variant="gold">实机同款 {totalLevels} 关</Badge>
+        <Badge variant="gold">{tb.badge(totalLevels)}</Badge>
         <span className="truncate text-sm font-semibold text-foreground">
-          第 {spec.id} / {totalLevels} 关 · {spec.name}
+          {tb.levelStatus(spec.id, totalLevels, levelName)}
         </span>
       </div>
 
@@ -67,7 +72,7 @@ export function WatchDemoToolbar({
           className="px-2.5 sm:px-3"
           onClick={onPrevLevel}
           disabled={levelIdx === 0}
-          aria-label="上一关"
+          aria-label={tb.prevLevelAria}
         >
           <ChevronLeft className="h-3.5 w-3.5" />
         </Button>
@@ -80,9 +85,7 @@ export function WatchDemoToolbar({
           aria-expanded={pickerOpen}
         >
           <Grid2x2 className="h-3.5 w-3.5 shrink-0" />
-          <span>
-            选关 ({clearedCount}/{totalLevels})
-          </span>
+          <span>{tb.pickerLabel(clearedCount, totalLevels)}</span>
         </Button>
 
         <Button
@@ -91,7 +94,7 @@ export function WatchDemoToolbar({
           className="px-2.5 sm:px-3"
           onClick={onNextLevel}
           disabled={levelIdx === totalLevels - 1}
-          aria-label="下一关"
+          aria-label={tb.nextLevelAria}
         >
           <ChevronRight className="h-3.5 w-3.5" />
         </Button>
@@ -101,7 +104,7 @@ export function WatchDemoToolbar({
           size="sm"
           className="px-2.5 sm:px-3"
           onClick={onToggleMuted}
-          aria-label={muted ? "打开声音" : "关闭声音"}
+          aria-label={muted ? tb.unmuteAria : tb.muteAria}
           aria-pressed={!muted}
         >
           {muted ? (
@@ -117,11 +120,11 @@ export function WatchDemoToolbar({
             size="sm"
             className="px-2.5 sm:px-3.5 lg:hidden"
             onClick={onToggleMobileGyro}
-            aria-label={mobileGyroOpen ? "隐藏陀螺仪" : "显示陀螺仪"}
+            aria-label={mobileGyroOpen ? tb.hideGyroAria : tb.showGyroAria}
             aria-pressed={mobileGyroOpen}
           >
             <Compass className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">陀螺仪</span>
+            <span className="hidden sm:inline">{tb.gyroButton}</span>
           </Button>
         )}
 
@@ -130,7 +133,9 @@ export function WatchDemoToolbar({
           size="sm"
           className="px-2.5 sm:px-3.5"
           onClick={onToggleExpanded}
-          aria-label={expanded ? "退出全屏" : "全屏游玩"}
+          aria-label={
+            expanded ? tb.exitFullscreenAria : tb.enterFullscreenAria
+          }
         >
           {expanded ? (
             <Minimize2 className="h-3.5 w-3.5" />
@@ -138,7 +143,7 @@ export function WatchDemoToolbar({
             <Maximize2 className="h-3.5 w-3.5" />
           )}
           <span className="hidden sm:inline">
-            {expanded ? "退出" : "全屏游玩"}
+            {expanded ? tb.exitLabel : tb.fullscreenLabel}
           </span>
         </Button>
       </div>

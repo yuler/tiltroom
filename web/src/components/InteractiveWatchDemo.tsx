@@ -29,9 +29,11 @@ import {
   unlockSfx,
 } from "@/game/sfx";
 import { loadStoredProgress, saveStoredProgress } from "@/game/storage";
+import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 export function InteractiveWatchDemo() {
+  const { t } = useI18n();
   const initialProgress = useMemo(() => loadStoredProgress(), []);
   const [levelIdx, setLevelIdx] = useState(initialProgress.levelIdx);
   const spec = ALL_LEVELS[levelIdx];
@@ -276,7 +278,7 @@ export function InteractiveWatchDemo() {
 
       if (cue === "blocked") {
         playSfx("blocked");
-        flashBanner("被挡住了", 900);
+        flashBanner(t.demo.banners.blocked, 900);
         return;
       }
 
@@ -305,7 +307,7 @@ export function InteractiveWatchDemo() {
           setMode("dead");
           setBuzz(true);
           playSfx("fall");
-          setBanner("掉进洞了");
+          setBanner(t.demo.banners.fell);
           const unbuzz = window.setTimeout(() => setBuzz(false), 450);
           timersRef.current.push(unbuzz);
           return;
@@ -319,8 +321,8 @@ export function InteractiveWatchDemo() {
           );
           setBanner(
             levelIdx < ALL_LEVELS.length - 1
-              ? "过关！"
-              : `全部 ${ALL_LEVELS.length} 关通关！`,
+              ? t.demo.banners.cleared
+              : t.demo.banners.allCleared(ALL_LEVELS.length),
           );
           if (levelIdx < ALL_LEVELS.length - 1) {
             const nextId = window.setTimeout(() => {
@@ -334,7 +336,7 @@ export function InteractiveWatchDemo() {
       }, outcome.frames.length * frameMs + 20);
       timersRef.current.push(finishId);
     },
-    [busy, mode, parsed.level, gameState, spec.id, levelIdx, flashBanner, loadLevel],
+    [busy, mode, parsed.level, gameState, spec.id, levelIdx, flashBanner, loadLevel, t],
   );
 
   useWatchStageKeyboard({
@@ -381,7 +383,7 @@ export function InteractiveWatchDemo() {
     if (aimDirection) {
       executeShutter(aimDirection);
     } else {
-      flashBanner("先倾腕瞄准", 1000);
+      flashBanner(t.demo.banners.aimFirst, 1000);
     }
   };
 
@@ -499,8 +501,8 @@ export function InteractiveWatchDemo() {
             onHint={() =>
               flashBanner(
                 expanded
-                  ? "直接滑动表盘，或点顶栏陀螺仪按钮"
-                  : "拖动陀螺仪或直接滑动表盘",
+                  ? t.demo.banners.hintExpanded
+                  : t.demo.banners.hintDefault,
                 1200,
               )
             }
@@ -550,12 +552,12 @@ export function InteractiveWatchDemo() {
                     )}
                   />
                   <span className={isFocused ? "text-[#1d1d1f]" : "text-foreground"}>
-                    {isFocused ? "已聚焦 · 操控已激活" : "点击表盘聚焦 · 启用键盘操控"}
+                    {isFocused
+                      ? t.demo.keyboardCard.focusedTitle
+                      : t.demo.keyboardCard.unfocusedTitle}
                   </span>
                 </div>
-                <p>
-                  聚焦时可直接在表盘上滑动（Swipe）操作，也支持键盘 ↑ ↓ ← → 方向键瞄准、空格键落下。
-                </p>
+                <p>{t.demo.keyboardCard.body}</p>
               </button>
             </div>
           </div>

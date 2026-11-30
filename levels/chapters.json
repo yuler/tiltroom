@@ -2,6 +2,11 @@
   {
     "id": 1,
     "title": "入门",
+    "titles": {
+      "en": "Basics",
+      "zh": "入门",
+      "ja": "入門"
+    },
     "file": "ch1.json",
     "startId": 1,
     "endId": 20
@@ -9,6 +14,11 @@
   {
     "id": 2,
     "title": "进阶",
+    "titles": {
+      "en": "Next Step",
+      "zh": "进阶",
+      "ja": "応用"
+    },
     "file": "ch2.json",
     "startId": 21,
     "endId": 40
@@ -16,6 +26,11 @@
   {
     "id": 3,
     "title": "精巧",
+    "titles": {
+      "en": "Clever",
+      "zh": "精巧",
+      "ja": "技巧"
+    },
     "file": "ch3.json",
     "startId": 41,
     "endId": 60
@@ -23,6 +38,11 @@
   {
     "id": 4,
     "title": "烧脑",
+    "titles": {
+      "en": "Tricky",
+      "zh": "烧脑",
+      "ja": "難関"
+    },
     "file": "ch4.json",
     "startId": 61,
     "endId": 80
@@ -30,6 +50,11 @@
   {
     "id": 5,
     "title": "大师",
+    "titles": {
+      "en": "Master",
+      "zh": "大师",
+      "ja": "達人"
+    },
     "file": "ch5.json",
     "startId": 81,
     "endId": 100

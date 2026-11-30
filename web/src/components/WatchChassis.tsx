@@ -6,6 +6,7 @@ import {
   type LevelSpec,
 } from "@/game/levels";
 import { BOARD_LOGICAL_H, BOARD_LOGICAL_W } from "@/game/renderer";
+import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 /** Converts a canonical 352×432 watch coordinate into a proportional container-query length. */
@@ -54,6 +55,9 @@ export function WatchChassis({
   onRestart: () => void;
   onHint: () => void;
 }) {
+  const { locale, t } = useI18n();
+  const watchCopy = t.demo.watch;
+
   return (
     <div
       className={cn(
@@ -122,7 +126,7 @@ export function WatchChassis({
                 <button
                   type="button"
                   onClick={onTogglePicker}
-                  aria-label="选择关卡"
+                  aria-label={watchCopy.selectLevelAria}
                   style={{
                     height: u(30),
                     paddingLeft: u(12),
@@ -141,7 +145,7 @@ export function WatchChassis({
                     style={{ fontSize: u(13.5), maxWidth: u(132) }}
                     className="truncate font-medium leading-none text-white/92"
                   >
-                    {spec.name}
+                    {spec.names[locale]}
                   </span>
                 </button>
 
@@ -199,7 +203,7 @@ export function WatchChassis({
                   type="button"
                   onClick={onUndo}
                   disabled={busy || !canUndo}
-                  aria-label="退一步"
+                  aria-label={watchCopy.undoAria}
                   style={{ height: u(36), width: u(46) }}
                   className={cn(
                     "flex shrink-0 items-center justify-center rounded-full transition-all cursor-pointer",
@@ -221,7 +225,7 @@ export function WatchChassis({
                     style={{ height: u(36), fontSize: u(13.5) }}
                     className="flex flex-1 items-center justify-center rounded-full bg-[#e7c27a] font-bold leading-none text-[#1a140d] transition-opacity hover:opacity-90 cursor-pointer"
                   >
-                    退一步
+                    {watchCopy.undoLabel}
                   </button>
                 ) : aimDirection && mode === "playing" ? (
                   <button
@@ -230,7 +234,7 @@ export function WatchChassis({
                     style={{ height: u(36), fontSize: u(13.5) }}
                     className="flex flex-1 items-center justify-center rounded-full bg-[#e7c27a] font-bold leading-none text-[#1a140d] transition-opacity hover:opacity-90 cursor-pointer"
                   >
-                    {DIRECTION_ARROWS[aimDirection]} 落下
+                    {DIRECTION_ARROWS[aimDirection]} {watchCopy.dropLabel}
                   </button>
                 ) : (
                   <button
@@ -239,7 +243,7 @@ export function WatchChassis({
                     style={{ height: u(36), fontSize: u(12.5) }}
                     className="flex flex-1 items-center justify-center rounded-full bg-white/10 font-medium leading-none text-white/76 transition-colors hover:bg-white/16 cursor-pointer"
                   >
-                    倾腕/滑动
+                    {watchCopy.idleLabel}
                   </button>
                 )}
 
@@ -247,7 +251,7 @@ export function WatchChassis({
                   type="button"
                   onClick={onRestart}
                   disabled={busy}
-                  aria-label="重来"
+                  aria-label={watchCopy.restartAria}
                   style={{ height: u(36), width: u(46) }}
                   className="flex shrink-0 items-center justify-center rounded-full bg-white/14 text-white transition-all hover:bg-white/22 active:scale-[0.96] cursor-pointer"
                 >

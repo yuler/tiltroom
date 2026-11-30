@@ -12,5 +12,5 @@
     "noEmit": true,
     "strict": true
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "vite-i18n-pages.ts", "src/i18n/locale.ts", "src/i18n/meta.ts"]
 }

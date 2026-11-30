@@ -9,31 +9,26 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { useI18n } from "@/i18n";
 import { APP_META, SITE_LINKS } from "@/lib/constants";
-import {
-  legalUpdated,
-  privacyLead,
-  privacySections,
-  supportFaqs,
-  supportLead,
-  termsLead,
-  termsSections,
-} from "@/legalCopy";
 
 export type LegalPageKind = "privacy" | "terms" | "support";
 
 export function LegalPage({ kind }: { kind: LegalPageKind }) {
+  const { t, pagePath } = useI18n();
+  const { legal } = t;
+
   return (
     <div className="min-h-screen bg-[#f5f5f7] text-foreground">
       <SiteHeader isSubpage />
 
       <main className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-20">
         <a
-          href="/"
+          href={pagePath("home")}
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>返回 Tiltroom 首页</span>
+          <span>{legal.backHome}</span>
         </a>
 
         {kind === "privacy" && (
@@ -41,22 +36,22 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
             <div>
               <Badge variant="default">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                零数据收集
+                {legal.privacy.badge}
               </Badge>
               <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-                隐私政策
+                {legal.privacy.title}
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                {legalUpdated} · {APP_META.name}（{APP_META.bundleId}）
+                {legal.privacy.updatedMeta(APP_META.name, APP_META.bundleId)}
               </p>
               <p className="mt-4 text-base leading-7 text-muted-foreground">
-                {privacyLead}
+                {legal.privacy.lead}
               </p>
             </div>
 
             <Card>
               <CardContent className="space-y-6 p-7 text-sm leading-7 text-muted-foreground sm:p-9">
-                {privacySections.map((section) => (
+                {legal.privacy.sections.map((section) => (
                   <section key={section.heading}>
                     <h2 className="text-base font-bold text-foreground">
                       {section.heading}
@@ -68,17 +63,20 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
                     ))}
                   </section>
                 ))}
+
                 <section>
-                  <h2 className="text-base font-bold text-foreground">5. 联系我们</h2>
+                  <h2 className="text-base font-bold text-foreground">
+                    {legal.privacy.contactHeading}
+                  </h2>
                   <p className="mt-2">
-                    隐私问题请写邮件到{" "}
+                    {legal.privacy.contactBeforeEmail}
                     <a
                       href={`mailto:${SITE_LINKS.supportEmail}`}
                       className="font-medium text-primary hover:underline"
                     >
                       {SITE_LINKS.supportEmail}
                     </a>
-                    ，或到{" "}
+                    {legal.privacy.contactBetweenLinks}
                     <a
                       href={SITE_LINKS.issues}
                       target="_blank"
@@ -87,7 +85,7 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
                     >
                       GitHub Issues
                     </a>
-                    。
+                    {legal.privacy.contactAfterIssues}
                   </p>
                 </section>
               </CardContent>
@@ -98,21 +96,21 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
         {kind === "terms" && (
           <article className="mt-6 space-y-6">
             <div>
-              <Badge variant="neutral">使用条款</Badge>
+              <Badge variant="neutral">{legal.terms.badge}</Badge>
               <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-                用户协议
+                {legal.terms.title}
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                {legalUpdated} · {APP_META.name}（{APP_META.bundleId}）
+                {legal.terms.updatedMeta(APP_META.name, APP_META.bundleId)}
               </p>
               <p className="mt-4 text-base leading-7 text-muted-foreground">
-                {termsLead}
+                {legal.terms.lead}
               </p>
             </div>
 
             <Card>
               <CardContent className="space-y-6 p-7 text-sm leading-7 text-muted-foreground sm:p-9">
-                {termsSections.map((section) => (
+                {legal.terms.sections.map((section) => (
                   <section key={section.heading}>
                     <h2 className="text-base font-bold text-foreground">
                       {section.heading}
@@ -132,23 +130,25 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
         {kind === "support" && (
           <article className="mt-6 space-y-6">
             <div>
-              <Badge variant="default">技术支持</Badge>
+              <Badge variant="default">{legal.support.badge}</Badge>
               <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-                支持与常见问题
+                {legal.support.title}
               </h1>
-              <p className="mt-2 text-sm text-muted-foreground">{legalUpdated}</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {legal.updatedDate}
+              </p>
               <p className="mt-4 text-base leading-7 text-muted-foreground">
-                {supportLead}
+                {legal.support.lead}
               </p>
             </div>
 
             <Card>
               <CardContent className="p-7 sm:p-9">
                 <h2 className="text-base font-bold text-foreground">
-                  常见问题（FAQ）
+                  {legal.support.faqHeading}
                 </h2>
                 <Accordion className="mt-3">
-                  {supportFaqs.map((item, index) => (
+                  {legal.support.faqs.map((item, index) => (
                     <AccordionItem key={item.q} value={`faq-${index}`}>
                       <AccordionTrigger>{item.q}</AccordionTrigger>
                       <AccordionContent>{item.a}</AccordionContent>
@@ -162,17 +162,17 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
               <CardContent className="flex flex-col justify-between gap-5 p-7 sm:flex-row sm:items-center sm:p-9">
                 <div>
                   <h2 className="text-base font-bold text-foreground">
-                    提交问题或功能建议
+                    {legal.support.feedbackHeading}
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    邮件{" "}
+                    {legal.support.feedbackBeforeEmail}
                     <a
                       href={`mailto:${SITE_LINKS.supportEmail}`}
                       className="font-medium text-foreground hover:underline"
                     >
                       {SITE_LINKS.supportEmail}
                     </a>
-                    ，或前往 GitHub Issues。请附上 Apple Watch 型号与 watchOS 版本。
+                    {legal.support.feedbackAfterEmail}
                   </p>
                 </div>
                 <a
@@ -182,7 +182,7 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
                   className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-[#1d1d1f] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#333336]"
                 >
                   <Github className="h-4 w-4" />
-                  <span>前往 GitHub Issues</span>
+                  <span>{legal.support.feedbackButton}</span>
                   <ArrowUpRight className="h-4 w-4" />
                 </a>
               </CardContent>
