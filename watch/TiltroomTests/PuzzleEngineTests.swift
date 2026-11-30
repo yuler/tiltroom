@@ -132,6 +132,30 @@ final class PuzzleEngineTests: XCTestCase {
         XCTAssertTrue(policy.markResumed(now: t0.addingTimeInterval(31)))
     }
 
+    func testScreenWakePolicyDefaultThresholdAndKeepAwakeNudge() {
+        var policy = ScreenWakePolicy()
+        XCTAssertEqual(policy.shortDimThreshold, 15.0, accuracy: 1e-6)
+        XCTAssertEqual(policy.keepAwakeNudgeThreshold, 11.0, accuracy: 1e-6)
+
+        let t0 = Date(timeIntervalSince1970: 2_000)
+        XCTAssertFalse(policy.shouldShowKeepAwakeNudge(now: t0))
+
+        // Resuming starts the touch-inactivity clock.
+        _ = policy.markResumed(now: t0)
+        XCTAssertFalse(policy.shouldShowKeepAwakeNudge(now: t0.addingTimeInterval(10.9)))
+        XCTAssertTrue(policy.shouldShowKeepAwakeNudge(now: t0.addingTimeInterval(11.0)))
+
+        // Any direct touch resets the nudge timer.
+        policy.markTouchActivity(now: t0.addingTimeInterval(11.5))
+        XCTAssertFalse(policy.shouldShowKeepAwakeNudge(now: t0.addingTimeInterval(22.0)))
+        XCTAssertTrue(policy.shouldShowKeepAwakeNudge(now: t0.addingTimeInterval(22.5)))
+
+        // Pausing suppresses the nudge and a 12s dim preserves calibration under the 15s default.
+        policy.markPaused(isBackground: false, now: t0.addingTimeInterval(23.0))
+        XCTAssertFalse(policy.shouldShowKeepAwakeNudge(now: t0.addingTimeInterval(40.0)))
+        XCTAssertFalse(policy.markResumed(now: t0.addingTimeInterval(35.0)))
+    }
+
     func testLevelProgressDecodesLegacyPayloadWithoutOnboardingFlag() throws {
         let freshData = Data(#"{"currentLevelIndex":0,"bestMovesByLevelId":{}}"#.utf8)
         let fresh = try JSONDecoder().decode(LevelProgress.self, from: freshData)

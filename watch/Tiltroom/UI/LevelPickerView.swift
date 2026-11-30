@@ -5,11 +5,7 @@ public struct LevelPickerView: View {
     public let chapters: [LevelChapter]
     public let currentIndex: Int
     public let bestMovesByLevelId: [Int: Int]
-    @ObservedObject public var settingsController: SettingsController
     public let onSelect: (Int) -> Void
-    public let onRecalibrate: () -> Void
-    public let onShowGuide: () -> Void
-    public let onResetProgress: () -> Void
 
     private let gold = Color(red: 0.906, green: 0.761, blue: 0.478)
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 5), count: 5)
@@ -19,29 +15,21 @@ public struct LevelPickerView: View {
         chapters: [LevelChapter] = LevelCatalog.chapters,
         currentIndex: Int,
         bestMovesByLevelId: [Int: Int],
-        settingsController: SettingsController,
-        onSelect: @escaping (Int) -> Void,
-        onRecalibrate: @escaping () -> Void,
-        onShowGuide: @escaping () -> Void = {},
-        onResetProgress: @escaping () -> Void = {}
+        onSelect: @escaping (Int) -> Void
     ) {
         self.levels = levels
         self.chapters = chapters
         self.currentIndex = currentIndex
         self.bestMovesByLevelId = bestMovesByLevelId
-        self.settingsController = settingsController
         self.onSelect = onSelect
-        self.onRecalibrate = onRecalibrate
-        self.onShowGuide = onShowGuide
-        self.onResetProgress = onResetProgress
     }
 
     private var indexedLevels: [(index: Int, spec: LevelSpec)] {
         levels.enumerated().map { (index: $0.offset, spec: $0.element) }
     }
 
-    private var currentLevelId: Int? {
-        levels.indices.contains(currentIndex) ? levels[currentIndex].id : nil
+    private var currentLevelSpec: LevelSpec? {
+        levels.indices.contains(currentIndex) ? levels[currentIndex] : nil
     }
 
     public var body: some View {
@@ -54,24 +42,14 @@ public struct LevelPickerView: View {
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(gold)
                                 .lineLimit(1)
-                            Spacer(minLength: 2)
-                            Button("归零") {
-                                onRecalibrate()
-                            }
-                            .font(.system(size: 11, weight: .medium))
-                            .buttonStyle(.bordered)
-                            NavigationLink {
-                                SettingsView(
-                                    settingsController: settingsController,
-                                    onReplayGuide: onShowGuide,
-                                    onResetProgress: onResetProgress
-                                )
-                            } label: {
-                                Image(systemName: "gearshape.fill")
+                            Spacer(minLength: 4)
+                            if let current = currentLevelSpec {
+                                Text("\(current.id) · \(current.localizedName)")
                                     .font(.system(size: 11, weight: .medium))
+                                    .foregroundStyle(.white.opacity(0.68))
+                                    .lineLimit(1)
+                                    .truncationMode(.tail)
                             }
-                            .buttonStyle(.bordered)
-                            .accessibilityLabel("设置")
                         }
 
                         ForEach(chapters) { chapter in
@@ -144,7 +122,7 @@ public struct LevelPickerView: View {
                     .padding(.bottom, 8)
                 }
                 .onAppear {
-                    if let targetId = currentLevelId {
+                    if let targetId = currentLevelSpec?.id {
                         DispatchQueue.main.async {
                             proxy.scrollTo(targetId, anchor: .center)
                         }
