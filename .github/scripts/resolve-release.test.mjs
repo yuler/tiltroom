@@ -42,6 +42,7 @@ test("isReleasePath matches watch app and release plumbing only", () => {
   assert.equal(isReleasePath("watch/Sources/App.swift"), true);
   assert.equal(isReleasePath("watch/project.yml"), true);
   assert.equal(isReleasePath("scripts/watch-xcodegen.sh"), true);
+  assert.equal(isReleasePath("scripts/select-xcode-27.sh"), true);
   assert.equal(isReleasePath(".github/workflows/watch-release.yml"), true);
 
   assert.equal(isReleasePath("README.md"), false);

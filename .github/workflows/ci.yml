@@ -104,12 +104,15 @@ jobs:
       needs.changes.outputs.watch == 'true' &&
       needs.detect-watch.result == 'success' &&
       needs.detect-watch.outputs.has_watch_project == 'true'
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-tags: true
+
+      - name: Select Xcode 27
+        run: ./scripts/select-xcode-27.sh
 
       - name: Set up XcodeGen
         uses: ./.github/actions/setup-xcodegen

@@ -39,6 +39,7 @@ export function bumpSemver([maj, min, pat], kind) {
 export function isReleasePath(file) {
   return (
     file.startsWith("watch/") ||
+    file === "scripts/select-xcode-27.sh" ||
     file === "scripts/watch-xcodegen.sh" ||
     file === "scripts/lib.sh" ||
     file === "scripts/resolve-version.sh" ||

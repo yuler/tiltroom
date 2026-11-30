@@ -97,6 +97,11 @@ test("workflow edits run the jobs that workflow owns", () => {
     web: false,
     watch: true,
   });
+  assert.deepEqual(classifyChangedFiles(["scripts/select-xcode-27.sh"]), {
+    scripts: true,
+    web: false,
+    watch: true,
+  });
 });
 
 test("manual dispatch and an unknown push run every job", () => {
