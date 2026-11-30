@@ -14,7 +14,7 @@ export interface InstallStepCopy {
 
 export interface LegalSectionCopy {
   readonly heading: string;
-  readonly body: string;
+  readonly paragraphs: readonly string[];
 }
 
 export interface FaqCopy {
@@ -157,29 +157,34 @@ export interface SiteMessages {
   };
   readonly legal: {
     readonly backHome: string;
+    readonly updatedDate: string;
     readonly privacy: {
       readonly badge: string;
       readonly title: string;
       readonly updatedMeta: (appName: string, bundleId: string) => string;
+      readonly lead: string;
       readonly sections: readonly LegalSectionCopy[];
       readonly contactHeading: string;
-      readonly contactBeforeLink: string;
-      readonly contactAfterLink: string;
+      readonly contactBeforeEmail: string;
+      readonly contactBetweenLinks: string;
+      readonly contactAfterIssues: string;
     };
     readonly terms: {
       readonly badge: string;
       readonly title: string;
       readonly updatedMeta: (appName: string, bundleId: string) => string;
+      readonly lead: string;
       readonly sections: readonly LegalSectionCopy[];
     };
     readonly support: {
       readonly badge: string;
       readonly title: string;
-      readonly subtitle: (appName: string) => string;
+      readonly lead: string;
       readonly faqHeading: string;
       readonly faqs: readonly FaqCopy[];
       readonly feedbackHeading: string;
-      readonly feedbackDesc: string;
+      readonly feedbackBeforeEmail: string;
+      readonly feedbackAfterEmail: string;
       readonly feedbackButton: string;
     };
   };

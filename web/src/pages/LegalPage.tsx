@@ -44,6 +44,9 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
               <p className="mt-2 text-sm text-muted-foreground">
                 {legal.privacy.updatedMeta(APP_META.name, APP_META.bundleId)}
               </p>
+              <p className="mt-4 text-base leading-7 text-muted-foreground">
+                {legal.privacy.lead}
+              </p>
             </div>
 
             <Card>
@@ -53,7 +56,11 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
                     <h2 className="text-base font-bold text-foreground">
                       {section.heading}
                     </h2>
-                    <p className="mt-2">{section.body}</p>
+                    {section.paragraphs.map((paragraph) => (
+                      <p key={paragraph} className="mt-2">
+                        {paragraph}
+                      </p>
+                    ))}
                   </section>
                 ))}
 
@@ -62,7 +69,14 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
                     {legal.privacy.contactHeading}
                   </h2>
                   <p className="mt-2">
-                    {legal.privacy.contactBeforeLink}
+                    {legal.privacy.contactBeforeEmail}
+                    <a
+                      href={`mailto:${SITE_LINKS.supportEmail}`}
+                      className="font-medium text-primary hover:underline"
+                    >
+                      {SITE_LINKS.supportEmail}
+                    </a>
+                    {legal.privacy.contactBetweenLinks}
                     <a
                       href={SITE_LINKS.issues}
                       target="_blank"
@@ -71,7 +85,7 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
                     >
                       GitHub Issues
                     </a>
-                    {legal.privacy.contactAfterLink}
+                    {legal.privacy.contactAfterIssues}
                   </p>
                 </section>
               </CardContent>
@@ -89,6 +103,9 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
               <p className="mt-2 text-sm text-muted-foreground">
                 {legal.terms.updatedMeta(APP_META.name, APP_META.bundleId)}
               </p>
+              <p className="mt-4 text-base leading-7 text-muted-foreground">
+                {legal.terms.lead}
+              </p>
             </div>
 
             <Card>
@@ -98,7 +115,11 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
                     <h2 className="text-base font-bold text-foreground">
                       {section.heading}
                     </h2>
-                    <p className="mt-2">{section.body}</p>
+                    {section.paragraphs.map((paragraph) => (
+                      <p key={paragraph} className="mt-2">
+                        {paragraph}
+                      </p>
+                    ))}
                   </section>
                 ))}
               </CardContent>
@@ -114,7 +135,10 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
                 {legal.support.title}
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                {legal.support.subtitle(APP_META.name)}
+                {legal.updatedDate}
+              </p>
+              <p className="mt-4 text-base leading-7 text-muted-foreground">
+                {legal.support.lead}
               </p>
             </div>
 
@@ -141,7 +165,14 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
                     {legal.support.feedbackHeading}
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {legal.support.feedbackDesc}
+                    {legal.support.feedbackBeforeEmail}
+                    <a
+                      href={`mailto:${SITE_LINKS.supportEmail}`}
+                      className="font-medium text-foreground hover:underline"
+                    >
+                      {SITE_LINKS.supportEmail}
+                    </a>
+                    {legal.support.feedbackAfterEmail}
                   </p>
                 </div>
                 <a

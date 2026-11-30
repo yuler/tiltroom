@@ -1,3 +1,4 @@
+import { SITE_LINKS } from "@/lib/constants";
 import type { SiteMessages } from "./types";
 
 export const jaMessages: SiteMessages = {
@@ -206,81 +207,117 @@ export const jaMessages: SiteMessages = {
   },
   legal: {
     backHome: "Tiltroom トップへ戻る",
+    updatedDate: "発効日：2026 年 11 月 30 日",
     privacy: {
       badge: "データ収集ゼロ",
       title: "プライバシーポリシー",
       updatedMeta: (appName, bundleId) =>
-        `最終更新：2026 年 11 月 · 対象アプリ：${appName}（Bundle ID：${bundleId}）`,
+        `発効日：2026 年 11 月 30 日 · ${appName}（${bundleId}）`,
+      lead: "Tiltroom は Apple Watch 上のみで動作するパズルゲームです。個人データの収集・送信・販売は一切行いません。",
       sections: [
         {
-          heading: "1. 個人データは一切収集しません",
-          body: "Tiltroom は端末内のみで完結する Apple Watch 専用スタンドアロンアプリ（Watch-only）です。アカウント登録やログイン機能はなく、サードパーティの広告・解析 SDK も一切組み込んでいません。氏名、メールアドレス、端末識別子、位置情報、利用履歴などの収集・保存・送信は行いません。",
+          heading: "1. 個人データは収集しません",
+          paragraphs: [
+            "アカウント登録やログイン、広告、解析・クラッシュ送信 SDK、独自サーバーは一切ありません。氏名、メールアドレス、端末識別子、位置情報、ヘルスケアデータ、プレイ履歴を収集することはありません。",
+          ],
         },
         {
-          heading: "2. センサー情報とローカル保存について",
-          body: "プレイ中は「重力シャッター」の照準方向を計算するため、Apple Watch のモーション重力方向を端末内でリアルタイムに参照するのみです。センサー値が記録・永続化・外部送信されることはありません。クリア記録や最短手数は Watch 本体のローカル領域にのみ保存され、アプリ削除時にシステムにより自動消去されます。",
+          heading: "2. Watch 内にのみ留まる情報",
+          paragraphs: [
+            "プレイ中、重力方向を狙うために手首の傾きを読み取ります。この値はその場でのみ使用され、保存も外部送信もされません。",
+            "クリア状況と最短手数は Watch 本体のローカル領域に保存されます。アプリを削除すると一緒に消去され、iPhone や他の Watch には同期されません。",
+          ],
         },
         {
-          heading: "3. TestFlight および Apple の診断情報",
-          body: "TestFlight パブリックベータ期間中に、ユーザーが任意でクラッシュログやフィードバックを Apple TestFlight 経由で送信した場合、その取り扱いは Apple のプライバシーポリシーおよび TestFlight 利用規約に従います。",
+          heading: "3. Apple およびユーザーから任意で送信された内容",
+          paragraphs: [
+            "App Store からのダウンロードとインストールは Apple によって処理されます。開発者がお客様の Apple Account や決済情報、ダウンロード履歴にアクセスすることはありません。",
+            `${SITE_LINKS.supportEmail} へのメールや GitHub Issues への投稿については、お客様が自ら送信した内容のみを確認し、返信の目的のみに使用します。`,
+          ],
+        },
+        {
+          heading: "4. 本ポリシーの適用範囲",
+          paragraphs: [
+            "本ポリシーは Tiltroom アプリ本体を対象としています。本ウェブサイトは製品紹介、プライバシーポリシー、利用規約、サポート案内のみを提供し、アカウント登録は不要です。",
+          ],
         },
       ],
-      contactHeading: "4. お問い合わせ",
-      contactBeforeLink:
-        "本プライバシーポリシーに関するご質問は、",
-      contactAfterLink: " より開発者までご連絡ください。",
+      contactHeading: "5. お問い合わせ",
+      contactBeforeEmail: "プライバシーに関するお問い合わせは ",
+      contactBetweenLinks: " へのメール、または ",
+      contactAfterIssues: " よりご連絡ください。",
     },
     terms: {
       badge: "利用規約",
       title: "利用規約",
       updatedMeta: (appName, bundleId) =>
-        `最終更新：2026 年 11 月 · 対象アプリ：${appName}（${bundleId}）`,
+        `発効日：2026 年 11 月 30 日 · ${appName}（${bundleId}）`,
+      lead: "Tiltroom をダウンロードまたは利用することで、以下の規約に同意したものとみなされます。本規約は Apple 標準ライセンスアプリケーション使用許諾契約（Standard EULA）と併せて適用されます。",
       sections: [
         {
-          heading: "1. 利用許諾の範囲",
-          body: "Tiltroom は、Apple TestFlight および今後の App Store 経由で、Apple Watch 上での個人的かつ非商用目的の利用を許諾するものです。ユーザーは Apple メディアサービス利用規約および関連ガイドラインを遵守するものとします。",
+          heading: "1. ライセンス",
+          paragraphs: [
+            "Tiltroom は App Store を通じて提供され、ご自身の Apple Watch 上での個人的かつ非商用目的の利用を許諾します。アプリは無料で、アプリ内課金やサブスクリプションはありません。",
+            "本アプリは Watch-only アプリです。iPhone 上にプレイ画面はなく、インストール後はペアリング済みの Apple Watch で起動してください。",
+          ],
         },
         {
-          heading: "2. パブリックベータ版について",
-          body: "TestFlight で配布されるビルドは公開テスト版であり、ステージ構成・操作感・ビジュアルはアップデートにより変更される場合があります。ローカル進行データは通常アップデート後も保持されますが、テスト版におけるデータの永続性は保証されません。",
+          heading: "2. ローカル進行データ",
+          paragraphs: [
+            "クリア記録と最短手数は現在の Watch 本体にのみ保存されます。アプリの削除、Watch の買い替え、ローカルデータ消去後に進行状況は自動復元されません。",
+          ],
         },
         {
           heading: "3. 安全上の注意",
-          body: "運転中、自転車の走行中、その他周囲への注意が必要な移動中には本ゲームをプレイしないでください。",
+          paragraphs: [
+            "運転中、自転車の走行中、その他周囲や道路に注意を払う必要がある場面ではプレイしないでください。",
+          ],
         },
         {
-          heading: "4. 知的財産権および規約の変更",
-          body: "Tiltroom のステージ設計、デザイン、テキスト、ソースコードは関連する知的財産法により保護されています。本規約は必要に応じて改定され、本ページに最新の発効日を掲示します。",
+          heading: "4. 知的財産権",
+          paragraphs: [
+            "ステージ、UI、テキスト、コードの権利は開発者に帰属します。許可なくアプリ内容を複製または再配布しないでください。",
+          ],
+        },
+        {
+          heading: "5. バージョンについて",
+          paragraphs: [
+            "App Store 版が正式リリースです。TestFlight 版はプレビュービルドであり、ステージや操作が変更される場合があり、ローカル進行データの永続性も保証されません。",
+          ],
         },
       ],
     },
     support: {
       badge: "サポート",
       title: "サポート・よくある質問",
-      subtitle: (appName) =>
-        `${appName} のインストール方法、操作方法、フィードバック窓口について。`,
+      lead: "Tiltroom は Apple Watch 向けの傾斜パズルです。手首を傾けて重力方向を狙い、シャッターを切るとビー玉と木箱が壁に当たるまで滑走します。全 100 ステージ。iPhone アプリもアカウントも不要です。",
       faqHeading: "よくある質問（FAQ）",
       faqs: [
         {
-          q: "Apple Watch に Tiltroom をインストールするには？",
-          a: "ペアリング済みの iPhone に Apple 公式の TestFlight をインストールした上で、本サイトの TestFlight 招待リンクからテストに参加してください。Watch-only アプリのため承認後に Apple Watch へ自動インストールされます（iPhone の TestFlight → Tiltroom から「Apple Watch で App を表示」をオンにすることもできます）。",
+          q: "Apple Watch へのインストール方法は？",
+          a: "ペアリング済みの iPhone で App Store を開き、Tiltroom を入手してください。Watch-only アプリのため Apple Watch に直接インストールされ、iPhone 側にゲーム画面はありません。watchOS 10 以降が必要です。パブリックベータ期間中は本サイトの TestFlight リンクからも導入できます。",
         },
         {
-          q: "手首を水平にした状態でタップしても反応しないのはなぜ？",
-          a: "「重力シャッター」の誤操作防止デッドゾーンによる仕様です。文字盤の縁に金色の方向ガイドが光るまで手首を少し傾けてからタップしてください。文字盤上で 4 方向に直接スワイプ（Swipe）して操作することもできます。",
+          q: "重力シャッターの操作方法は？",
+          a: "まず手首を片側へ傾け、文字盤の縁に方向ガイドが光ってから文字盤をタップします。手首が水平な状態でのタップは誤操作防止のため反応しません。文字盤上の 4 方向スワイプや Digital Crown の回転でも方向を選べます。ビー玉が鍵を通過すると扉が開き、落とし穴に落ちると失敗、木箱はストッパーにも穴埋めにも使えます。",
         },
         {
-          q: "アプリを削除したり Watch を機種変更した場合、進行状況は引き継がれますか？",
-          a: "現在の v1 は Watch 本体ローカル保存のみで、アカウント機能やクラウド同期には対応していません。アプリを削除するとローカルのクリア記録と最短手数は消去されます。",
+          q: "別の Apple Watch に進行状況は同期されますか？",
+          a: "同期されません。クリア状況と最短手数はその Watch 本体にのみ保存され、アプリを削除すると消去されます。",
         },
         {
-          q: "不具合の報告やステージの提案はどこから送れますか？",
-          a: "GitHub Issues から直接ご報告いただくか、TestFlight アプリ内の「ベータ版のフィードバックを送信」よりスクリーンショットと watchOS バージョンを添えてお送りください。",
+          q: "アプリはデータを収集しますか？",
+          a: "収集しません。手首の傾きは Watch 内での照準にのみ使用され、外部に送信されません。詳しくはプライバシーポリシーをご覧ください。",
+        },
+        {
+          q: "不具合の報告方法は？",
+          a: `${SITE_LINKS.supportEmail} 宛てのメール、または GitHub Issues にてご連絡ください。Apple Watch のモデルと watchOS バージョンを添えていただけると助かります。`,
         },
       ],
       feedbackHeading: "不具合報告・ご要望の送信",
-      feedbackDesc:
-        "GitHub Issues よりお寄せください。Apple Watch のモデルと watchOS バージョンを添えていただけると助かります。",
+      feedbackBeforeEmail: "メール ",
+      feedbackAfterEmail:
+        "、または GitHub Issues よりお寄せください。Apple Watch のモデルと watchOS バージョンを添えていただけると助かります。",
       feedbackButton: "GitHub Issues を開く",
     },
   },

@@ -3,6 +3,7 @@ export const SITE_LINKS = {
   testflight: "https://testflight.apple.com/join/tFEsQYTf",
   github: "https://github.com/yuler/tiltroom",
   issues: "https://github.com/yuler/tiltroom/issues",
+  supportEmail: "is.yuler@gmail.com",
   privacy: "/privacy/",
   terms: "/terms/",
   support: "/support/",

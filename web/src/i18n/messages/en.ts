@@ -1,3 +1,4 @@
+import { SITE_LINKS } from "@/lib/constants";
 import type { SiteMessages } from "./types";
 
 export const enMessages: SiteMessages = {
@@ -205,81 +206,117 @@ export const enMessages: SiteMessages = {
   },
   legal: {
     backHome: "Back to Tiltroom Home",
+    updatedDate: "Effective Date: November 30, 2026",
     privacy: {
       badge: "Zero Data Collection",
       title: "Privacy Policy",
       updatedMeta: (appName, bundleId) =>
-        `Updated: November 2026 · App: ${appName} (Bundle ID: ${bundleId})`,
+        `Effective Date: November 30, 2026 · ${appName} (${bundleId})`,
+      lead: "Tiltroom is a puzzle game that runs exclusively on Apple Watch. We do not collect, upload, or sell any personal data.",
       sections: [
         {
-          heading: "1. We Collect No Personal Data",
-          body: "Tiltroom is a standalone Watch-only app that runs entirely on your device. It has no account registration or login, includes no third-party advertising or analytics SDKs, and never collects, stores, or uploads your name, email, device identifiers, location, or usage behavior.",
+          heading: "1. No Personal Data Collected",
+          paragraphs: [
+            "The app has no registration or login, no ads, no analytics or crash-reporting SDKs, and no servers of our own. We never collect your name, email, device identifiers, location, health data, or gameplay behavior.",
+          ],
         },
         {
-          heading: "2. Motion Sensors & Local Storage",
-          body: "During gameplay, Tiltroom reads Apple Watch motion gravity vectors strictly in real time on-device to compute the Gravity Shutter aim direction. Sensor data is never recorded, persisted, or transmitted to any server. Your cleared levels and best-move records are stored locally on your Watch and are removed automatically if you uninstall the app.",
+          heading: "2. Information That Stays on Your Watch",
+          paragraphs: [
+            "During gameplay, your Watch reads wrist tilt angles to aim gravity. These readings are used only in the moment, never saved, and never leave your device.",
+            "Cleared levels and best-move counts are stored locally on your Watch. Uninstalling the app deletes those records along with it, and they do not sync to iPhone or other watches.",
+          ],
         },
         {
-          heading: "3. TestFlight & Apple Diagnostics",
-          body: "During the TestFlight public beta, if you choose to submit crash logs or written feedback via Apple TestFlight, that data is handled under Apple's Privacy Policy and TestFlight Terms of Service.",
+          heading: "3. Apple and Messages You Send Us",
+          paragraphs: [
+            "App Store downloads and installations are handled by Apple. We have no access to your Apple Account, payment details, or download history.",
+            `If you email ${SITE_LINKS.supportEmail} or post on GitHub Issues, we only see what you choose to send and use it solely to reply to you.`,
+          ],
+        },
+        {
+          heading: "4. Scope of This Policy",
+          paragraphs: [
+            "This policy covers the Tiltroom app itself. This website only provides product information, the privacy policy, terms of use, and support pages without requiring sign-up.",
+          ],
         },
       ],
-      contactHeading: "4. Contact Us",
-      contactBeforeLink:
-        "If you have any questions about this Privacy Policy, please reach out to the developer via ",
-      contactAfterLink: ".",
+      contactHeading: "5. Contact Us",
+      contactBeforeEmail: "For privacy questions, email ",
+      contactBetweenLinks: " or open an issue on ",
+      contactAfterIssues: ".",
     },
     terms: {
       badge: "Legal",
       title: "Terms of Use",
       updatedMeta: (appName, bundleId) =>
-        `Updated: November 2026 · App: ${appName} (${bundleId})`,
+        `Effective Date: November 30, 2026 · ${appName} (${bundleId})`,
+      lead: "By downloading or using Tiltroom, you agree to these terms, which apply alongside Apple's Standard Licensed Application End User License Agreement (Standard EULA).",
       sections: [
         {
-          heading: "1. License Scope",
-          body: "Tiltroom is licensed to you for personal, non-commercial use on Apple Watch via Apple TestFlight and future App Store releases. You agree to comply with the Apple Media Services Terms and Conditions.",
+          heading: "1. License",
+          paragraphs: [
+            "Tiltroom is distributed via the App Store for your personal, non-commercial use on your Apple Watch. The app is free, with no in-app purchases and no subscriptions.",
+            "This is a Watch-only app. There is no playable iPhone interface—after installing, open it on your paired Apple Watch.",
+          ],
         },
         {
-          heading: "2. Public Beta Notice",
-          body: "Builds distributed via TestFlight are pre-release beta versions. Level layouts, interaction details, and visuals may evolve between updates. Local progress is normally preserved across updates, but permanent data retention is not guaranteed for beta builds.",
+          heading: "2. Local Progress",
+          paragraphs: [
+            "Cleared levels and best-move records are stored only on your current Watch. Uninstalling the app, switching watches, or erasing local data will not automatically restore progress.",
+          ],
         },
         {
-          heading: "3. Safety Reminder",
-          body: "Do not play Tiltroom while driving, cycling, or moving through environments that require your full attention.",
+          heading: "3. Safety",
+          paragraphs: [
+            "Do not play while driving, cycling, or whenever you need to watch the road.",
+          ],
         },
         {
-          heading: "4. Intellectual Property & Changes",
-          body: "All level designs, visuals, copy, and source code in Tiltroom are protected by applicable intellectual property laws. We may update these terms when necessary and publish the revised effective date on this page.",
+          heading: "4. Intellectual Property",
+          paragraphs: [
+            "Levels, visuals, copy, and source code belong to the developer. Do not copy or redistribute app content without permission.",
+          ],
+        },
+        {
+          heading: "5. Versions",
+          paragraphs: [
+            "The App Store release is the production version. TestFlight builds are previews where levels and controls may still change, and local progress is not guaranteed permanently.",
+          ],
         },
       ],
     },
     support: {
       badge: "Support",
       title: "Support & FAQ",
-      subtitle: (appName) =>
-        `Installation help, controls guidance, and feedback channels for ${appName}.`,
+      lead: "Tiltroom is a tilt puzzle game for Apple Watch. Tilt your wrist to aim gravity, then trip the shutter so the marble and crates slide until stopped by a wall. 100 levels in total—no separate iPhone app and no account required.",
       faqHeading: "Frequently Asked Questions",
       faqs: [
         {
-          q: "How do I install Tiltroom on my Apple Watch?",
-          a: "Install Apple's official TestFlight app on your paired iPhone, then open the TestFlight invite link on this site and accept the beta. As a Watch-only app, watchOS will automatically install it on your Apple Watch (you can also toggle 'Show App on Apple Watch' inside iPhone TestFlight → Tiltroom).",
+          q: "How do I install Tiltroom on Apple Watch?",
+          a: "Open the App Store on your paired iPhone and get Tiltroom. As a Watch-only app, it installs directly to your Apple Watch with no iPhone game interface. Requires watchOS 10 or later. During beta, you can also install via the TestFlight link on this site.",
         },
         {
-          q: "Why doesn't tapping the watch face do anything when my wrist is flat?",
-          a: "That's the Gravity Shutter anti-misfire dead zone. Tilt your wrist slightly until the warm-gold direction indicator lights up along an edge, then tap the face to release. You can also swipe directly in any of the 4 directions on the watch face.",
+          q: "How does the Gravity Shutter work?",
+          a: "Tilt your wrist toward a side until the direction indicator lights up along the edge, then tap the face. Tapping while your wrist is flat does nothing to prevent misfires. You can also swipe in any of the 4 directions on the face or turn the Digital Crown to aim. Sliding across the key unlocks the door; falling into a pit fails the run; crates can block your slide or plug pits.",
         },
         {
-          q: "Does my progress sync if I uninstall the app or switch watches?",
-          a: "Version 1 uses local-only Watch storage with no accounts or cloud sync. Uninstalling the app clears local progress and best-move records.",
+          q: "Does progress sync to another Apple Watch?",
+          a: "No. Cleared levels and best moves live only on that Watch. Uninstalling the app clears those records.",
         },
         {
-          q: "How can I report a bug or suggest a level idea?",
-          a: "Open an issue on GitHub Issues, or use the 'Send Beta Feedback' option inside TestFlight with screenshots and your watchOS version.",
+          q: "Does the app collect any data?",
+          a: "No. Wrist tilt readings are used on-device solely for aiming and are never uploaded. See our Privacy Policy for details.",
+        },
+        {
+          q: "How do I report an issue?",
+          a: `Email ${SITE_LINKS.supportEmail} or post on GitHub Issues. Please include your Apple Watch model and watchOS version.`,
         },
       ],
       feedbackHeading: "Report a Bug or Share Feedback",
-      feedbackDesc:
-        "Submit an issue on GitHub Issues—including your Apple Watch model and watchOS version helps a lot.",
+      feedbackBeforeEmail: "Email ",
+      feedbackAfterEmail:
+        " or head to GitHub Issues. Please include your Apple Watch model and watchOS version.",
       feedbackButton: "Open GitHub Issues",
     },
   },

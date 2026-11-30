@@ -1,3 +1,12 @@
+import {
+  legalUpdated,
+  privacyLead,
+  privacySections,
+  supportFaqs,
+  supportLead,
+  termsLead,
+  termsSections,
+} from "@/legalCopy";
 import type { SiteMessages } from "./types";
 
 export const zhMessages: SiteMessages = {
@@ -204,80 +213,37 @@ export const zhMessages: SiteMessages = {
   },
   legal: {
     backHome: "返回 Tiltroom 首页",
+    updatedDate: legalUpdated,
     privacy: {
       badge: "零数据收集",
       title: "隐私政策",
       updatedMeta: (appName, bundleId) =>
-        `更新日期：2026 年 11 月 · 适用应用：${appName}（Bundle ID：${bundleId}）`,
-      sections: [
-        {
-          heading: "1. 我们不收集任何个人数据",
-          body: "Tiltroom 是一款纯本地运行的 Apple Watch 独立应用（Watch-only）。应用不包含用户注册、登录系统，不接入任何第三方广告或统计分析 SDK，也不会收集、存储或上传您的姓名、邮箱、设备标识符、位置信息或使用行为数据。",
-        },
-        {
-          heading: "2. 传感器与本地存档说明",
-          body: "游戏运行期间仅在设备本地实时读取 Apple Watch 的运动重力方向，用于计算「重力快门」的瞄准角度；传感器数据不会被记录、持久化或发送至任何服务器。您的关卡进度与最佳步数仅保存在手表本地存储中，卸载应用后即随系统自动删除。",
-        },
-        {
-          heading: "3. TestFlight 与 Apple 系统诊断",
-          body: "在 TestFlight 公测期间，若您主动选择通过 Apple TestFlight 提交崩溃日志或文字反馈，相关数据的处理遵循 Apple 的隐私政策与 TestFlight 服务条款。",
-        },
-      ],
-      contactHeading: "4. 联系我们",
-      contactBeforeLink: "如您对本隐私政策有任何疑问，请通过 ",
-      contactAfterLink: " 与开发者联系。",
+        `${legalUpdated} · ${appName}（${bundleId}）`,
+      lead: privacyLead,
+      sections: privacySections,
+      contactHeading: "5. 联系我们",
+      contactBeforeEmail: "隐私问题请写邮件到 ",
+      contactBetweenLinks: "，或到 ",
+      contactAfterIssues: "。",
     },
     terms: {
       badge: "使用条款",
       title: "用户协议",
       updatedMeta: (appName, bundleId) =>
-        `更新日期：2026 年 11 月 · 适用应用：${appName}（${bundleId}）`,
-      sections: [
-        {
-          heading: "1. 授权范围",
-          body: "Tiltroom 通过 Apple TestFlight 及未来的 App Store 向您提供面向 Apple Watch 的个人非商业使用许可。您同意遵守 Apple 媒体服务条款与相关平台规范。",
-        },
-        {
-          heading: "2. 公测版本说明",
-          body: "当前通过 TestFlight 分发的版本属于公测版本，关卡设计、交互细节与视觉表现可能随迭代调整。本地进度在版本升级过程中通常保留，但不对测试版本的数据永久性作绝对保证。",
-        },
-        {
-          heading: "3. 使用安全提示",
-          body: "请勿在驾驶、骑行或需要集中注意力的行进场景下游玩本游戏。",
-        },
-        {
-          heading: "4. 知识产权与协议变更",
-          body: "Tiltroom 的关卡设计、界面视觉、文案与代码受相关知识产权法律保护。我们可能在必要时更新本协议并在本页公布最新生效日期。",
-        },
-      ],
+        `${legalUpdated} · ${appName}（${bundleId}）`,
+      lead: termsLead,
+      sections: termsSections,
     },
     support: {
       badge: "技术支持",
       title: "支持与常见问题",
-      subtitle: (appName) =>
-        `关于 ${appName} 的安装、操控体验与问题反馈渠道。`,
+      lead: supportLead,
       faqHeading: "常见问题（FAQ）",
-      faqs: [
-        {
-          q: "如何将 Tiltroom 安装到 Apple Watch？",
-          a: "请先在已配对的 iPhone 上安装 Apple 官方 TestFlight，点击本网站上的 TestFlight 邀请链接接受测试。作为 Watch-only 独立应用，接受后系统会自动将其安装到你的 Apple Watch（也可在 iPhone 的 TestFlight → Tiltroom 中开启「在 Apple Watch 上显示 App」）。",
-        },
-        {
-          q: "为什么手腕放平时点表盘没有反应？",
-          a: "这是「重力快门」的防误触保护。请先稍微侧腕（左右翻腕或轻仰/轻垂），直到表盘边缘亮起金色方向指示，再轻点表盘触发滑落。你也可以直接在表盘上向四向滑动（Swipe）作为替代操作。",
-        },
-        {
-          q: "卸载或更换手表后，关卡进度会同步吗？",
-          a: "当前 v1 版本为纯手表本地存档，不包含云同步与账号系统。卸载应用会清除本地通关记录与最佳步数。",
-        },
-        {
-          q: "遇到 Bug 或有关卡建议如何反馈？",
-          a: "欢迎直接前往 GitHub Issues 提交问题报告，或在 TestFlight 应用内使用「发送反馈」功能附带截图与 watchOS 版本号。",
-        },
-      ],
+      faqs: supportFaqs,
       feedbackHeading: "提交问题或功能建议",
-      feedbackDesc:
-        "请前往 GitHub Issues 反馈，建议附上 Apple Watch 型号与 watchOS 版本。",
+      feedbackBeforeEmail: "邮件 ",
+      feedbackAfterEmail:
+        "，或前往 GitHub Issues。请附上 Apple Watch 型号与 watchOS 版本。",
       feedbackButton: "前往 GitHub Issues",
     },
   },
