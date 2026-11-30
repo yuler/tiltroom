@@ -4,8 +4,8 @@ Scope: Watch-only (`watch/Tiltroom`) improvements toward App Store v1 release (f
 
 ## 1. Apple Watch Top-Bar Layout
 
-- [ ] **Move header into top-left clock row**: Use watchOS 10+ top safe-area / navigation bar leading placement (`NavigationStack` + `.topBarLeading` or top-aligned overlay) to place a single compact capsule (`<id> <level name> · <moves>/<par>`) next to the system clock, and remove the standalone `headerBar` row so the board gets maximum vertical space.
-- [ ] **Small-face truncation & collision guard**: On 40/41mm watches, keep level ID and `moves/par` at high layout priority while gracefully truncating long level names so the capsule never overlaps the Focus icon or system clock.
+- [x] **Move header into top-left clock row**: Use watchOS 10+ top safe-area / navigation bar leading placement (`NavigationStack` + `.topBarLeading` or top-aligned overlay) to place a single compact capsule (`<id> <level name> · <moves>/<par>`) next to the system clock, and remove the standalone `headerBar` row so the board gets maximum vertical space.
+- [x] **Small-face truncation & collision guard**: On 40/41mm watches, keep level ID and `moves/par` at high layout priority while gracefully truncating long level names so the capsule never overlaps the Focus icon or system clock.
 
 ## 2. Gravity Controls (Hold-to-Fill Confirmation)
 

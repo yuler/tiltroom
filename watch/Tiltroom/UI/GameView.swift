@@ -1,4 +1,5 @@
 import SwiftUI
+import WatchKit
 
 public struct GameView: View {
     @StateObject private var game = GameController()
@@ -24,15 +25,26 @@ public struct GameView: View {
             && game.moveCount == 0
     }
 
+    private var topBarMaxWidth: CGFloat {
+        max(96, WKInterfaceDevice.current().screenBounds.width - 66)
+    }
+
     public var body: some View {
         ZStack {
-            VStack(spacing: 0) {
-                headerBar
-                boardArea
-                footerBar
+            NavigationStack {
+                VStack(spacing: 0) {
+                    boardArea
+                    footerBar
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(bg.ignoresSafeArea())
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        topBarCapsule
+                    }
+                }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(bg.ignoresSafeArea())
 
             if showingSplash {
                 SplashOverlayView {
@@ -91,34 +103,43 @@ public struct GameView: View {
         }
     }
 
-    private var headerBar: some View {
-        HStack(spacing: 4) {
-            Button {
-                showingLevels = true
-            } label: {
-                HStack(spacing: 3) {
-                    Text("\(game.currentSpec.id)")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundStyle(gold)
-                    Text(game.currentSpec.name)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.9))
-                        .lineLimit(1)
-                }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(Color.white.opacity(0.10), in: Capsule())
+    private var topBarCapsule: some View {
+        Button {
+            showingLevels = true
+        } label: {
+            HStack(spacing: 3) {
+                Text("\(game.currentSpec.id)")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundStyle(gold)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .layoutPriority(2)
+
+                Text(game.currentSpec.name)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .layoutPriority(0)
+
+                Text("·")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.45))
+                    .fixedSize(horizontal: true, vertical: false)
+                    .layoutPriority(2)
+
+                Text("\(game.moveCount)/\(game.currentSpec.par)")
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(game.moveCount <= game.currentSpec.par ? gold : .secondary)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .layoutPriority(2)
             }
-            .buttonStyle(.plain)
-
-            Spacer(minLength: 2)
-
-            Text("\(game.moveCount)/\(game.currentSpec.par)")
-                .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .foregroundStyle(game.moveCount <= game.currentSpec.par ? gold : .secondary)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(Color.white.opacity(0.12), in: Capsule())
         }
-        .padding(.horizontal, 6)
-        .padding(.bottom, 1)
+        .buttonStyle(.plain)
+        .frame(maxWidth: topBarMaxWidth, alignment: .leading)
+        .opacity(isLuminanceReduced ? 0.5 : 1.0)
     }
 
     private var boardArea: some View {
