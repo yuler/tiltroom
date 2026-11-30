@@ -15,9 +15,9 @@ Scope: Watch-only (`watch/Tiltroom`) improvements toward App Store v1 release (f
 
 ## 3. Watch Settings Screen & Audio
 
-- [ ] **Entry point in Level Picker**: Replace the top-bar `引导` / `归零` buttons in `LevelPickerView` with `归零` + a gear icon that opens Settings, keeping the main game screen uncluttered.
-- [ ] **watchOS sound effects**: Add lightweight watchOS sound playback (mirroring the cue set in `web/src/game/sfx.ts`: aim, slide, blocked, key, fall, win, undo) alongside existing `Haptics`.
-- [ ] **Settings UI & persistence**: Persist preferences (in `ProgressStore` or a dedicated `SettingsStore`) with:
+- [x] **Entry point in Level Picker**: Replace the top-bar `引导` / `归零` buttons in `LevelPickerView` with `归零` + a gear icon that opens Settings, keeping the main game screen uncluttered.
+- [x] **watchOS sound effects**: Add lightweight watchOS sound playback (mirroring the cue set in `web/src/game/sfx.ts`: aim, slide, blocked, key, fall, win, undo) alongside existing `Haptics`.
+- [x] **Settings UI & persistence**: Persist preferences (in `ProgressStore` or a dedicated `SettingsStore`) with:
   - Sound effects toggle
   - Haptics toggle
   - Gravity hold-to-fill toggle + charge speed preset (Fast / Standard / Slow)

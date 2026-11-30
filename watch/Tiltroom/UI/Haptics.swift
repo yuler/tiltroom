@@ -2,35 +2,42 @@ import WatchKit
 
 @MainActor
 public enum Haptics {
+    public static var isEnabled: Bool = true
+
+    private static func play(_ type: WKHapticType) {
+        guard isEnabled else { return }
+        WKInterfaceDevice.current().play(type)
+    }
+
     public static func lockDirection() {
-        WKInterfaceDevice.current().play(.click)
+        play(.click)
     }
 
     public static func chargeTriggered() {
-        WKInterfaceDevice.current().play(.start)
+        play(.start)
     }
 
     public static func slideSettle() {
-        WKInterfaceDevice.current().play(.directionDown)
+        play(.directionDown)
     }
 
     public static func keyCollected() {
-        WKInterfaceDevice.current().play(.directionUp)
+        play(.directionUp)
     }
 
     public static func noOp() {
-        WKInterfaceDevice.current().play(.retry)
+        play(.retry)
     }
 
     public static func dead() {
-        WKInterfaceDevice.current().play(.failure)
+        play(.failure)
     }
 
     public static func won() {
-        WKInterfaceDevice.current().play(.success)
+        play(.success)
     }
 
     public static func recalibrated() {
-        WKInterfaceDevice.current().play(.start)
+        play(.start)
     }
 }

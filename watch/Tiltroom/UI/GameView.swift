@@ -4,6 +4,7 @@ import WatchKit
 public struct GameView: View {
     @StateObject private var game = GameController()
     @StateObject private var sensor = TiltShutterSensor()
+    @StateObject private var settingsController = SettingsController()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
@@ -60,6 +61,7 @@ public struct GameView: View {
                 levels: game.levels,
                 currentIndex: game.levelIndex,
                 bestMovesByLevelId: game.progress.bestMovesByLevelId,
+                settingsController: settingsController,
                 onSelect: { idx in
                     showingLevels = false
                     game.selectLevel(index: idx)
@@ -75,13 +77,21 @@ public struct GameView: View {
                     showingLevels = false
                     game.restartOnboarding()
                     sensor.recalibrate()
+                },
+                onResetProgress: {
+                    showingLevels = false
+                    game.resetAllProgress()
+                    sensor.recalibrate()
+                    game.showHint("进度已重置")
                 }
             )
         }
         .onAppear {
+            applySettings(settingsController.settings)
             sensor.onDirectionLocked = { _ in
                 if game.mode == .playing && !game.isAnimating {
                     Haptics.lockDirection()
+                    SoundEffects.play(.aim)
                 }
             }
             sensor.onChargeTriggered = { dir in
@@ -93,6 +103,9 @@ public struct GameView: View {
         }
         .onDisappear {
             sensor.stop()
+        }
+        .onChange(of: settingsController.settings) { _, newSettings in
+            applySettings(newSettings)
         }
         .onChange(of: scenePhase) { _, _ in
             syncSensorState()
@@ -336,8 +349,16 @@ public struct GameView: View {
             game.commit(dir)
         } else {
             Haptics.noOp()
+            SoundEffects.play(.blocked)
             game.showHint(sensor.isAvailable ? "先倾腕瞄准" : "请滑动棋盘")
         }
+    }
+
+    private func applySettings(_ settings: AppSettings) {
+        SoundEffects.isEnabled = settings.soundEnabled
+        Haptics.isEnabled = settings.hapticsEnabled
+        sensor.isHoldToFillEnabled = settings.holdToFillEnabled
+        sensor.chargeDuration = settings.chargeSpeed.duration
     }
 
     private func syncSensorState() {
