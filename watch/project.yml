@@ -40,6 +40,9 @@ targets:
         SUPPORTS_MACCATALYST: NO
         TARGETED_DEVICE_FAMILY: "1,2"
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        # The container is the uploaded iOS bundle. An empty UILaunchScreen
+        # satisfies ITMS-90870 once the archive is linked with the iOS 27 SDK.
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
         SKIP_INSTALL: NO
         PROVISIONING_PROFILE_SPECIFIER: "${CONTAINER_PROFILE_UUID}"
   Tiltroom:

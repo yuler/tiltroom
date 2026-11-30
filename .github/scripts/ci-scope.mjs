@@ -21,6 +21,7 @@ const EXACT = {
     "scripts/lib.sh",
     "scripts/resolve-version.sh",
     "scripts/sync-levels.ts",
+    "scripts/select-xcode-27.sh",
     "scripts/watch-ci-test.sh",
     "scripts/watch-xcodegen.sh",
   ]),
