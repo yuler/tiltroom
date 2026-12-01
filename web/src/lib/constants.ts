@@ -1,6 +1,6 @@
 export const SITE_LINKS = {
   domain: "https://tiltroom.yuler.dev",
-  testflight: "https://testflight.apple.com/join/tFEsQYTf",
+  appStore: "https://apps.apple.com/app/id6839532584",
   github: "https://github.com/yuler/tiltroom",
   issues: "https://github.com/yuler/tiltroom/issues",
   supportEmail: "is.yuler@gmail.com",

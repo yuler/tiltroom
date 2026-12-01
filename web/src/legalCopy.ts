@@ -69,7 +69,7 @@ export const termsSections: LegalSection[] = [
   {
     heading: "5. 版本",
     paragraphs: [
-      "App Store 上的版本是正式版。TestFlight 上的构建是预览，关卡和操作可能还会调整，本地进度也不作永久保证。",
+      "App Store 上的版本是正式版。任何预览或 TestFlight 构建不作保证，关卡、操作和本地进度都可能调整。",
     ],
   },
 ];
@@ -80,7 +80,7 @@ export const supportLead =
 export const supportFaqs: { q: string; a: string }[] = [
   {
     q: "怎样装到 Apple Watch？",
-    a: "用已经配对的 iPhone 打开 App Store，获取 Tiltroom。它是 Watch-only 应用，会装到 Apple Watch 上，iPhone 里没有游戏界面。手表需要 watchOS 10 或更高版本。公测期间也可以从本站的 TestFlight 链接安装。",
+    a: "用已经配对的 iPhone 打开 App Store，获取 Tiltroom。它是 Watch-only 应用，会装到 Apple Watch 上，iPhone 里没有游戏界面。手表需要 watchOS 10 或更高版本。",
   },
   {
     q: "怎样操作重力快门？",

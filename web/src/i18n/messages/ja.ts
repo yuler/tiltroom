@@ -9,27 +9,27 @@ export const jaMessages: SiteMessages = {
       features: "特徴",
       install: "インストール",
     },
-    joinTestFlight: "TestFlight に参加",
+    getOnAppStore: "App Store で入手",
     switchLanguageAria: "言語を切り替え",
   },
   footer: {
     metaLine:
-      "Apple Watch 専用スタンドアロンアプリ（Watch-only） · watchOS 10.0 以降 · TestFlight パブリックベータ公開中",
+      "Apple Watch 専用スタンドアロンアプリ（Watch-only） · watchOS 10.0 以降 · App Store で配信中",
     privacy: "プライバシーポリシー",
     terms: "利用規約",
     support: "サポート",
     copyright: (year) => `© ${year} Tiltroom. All rights reserved.`,
     trademark:
-      "Apple Watch、watchOS、TestFlight は Apple Inc. の登録商標です。",
+      "Apple Watch、watchOS、App Store は Apple Inc. の登録商標です。",
   },
   qr: {
-    alt: "TestFlight インストール用 QR コード",
+    alt: "App Store インストール用 QR コード",
     loading: "QR コードを生成中...",
-    caption: "iPhone のカメラで読み取って TestFlight を開く",
+    caption: "iPhone のカメラで読み取って App Store を開く",
   },
   landing: {
     hero: {
-      betaBadge: "TestFlight パブリックベータ公開中 · App Store 近日公開",
+      storeBadge: "App Store で配信中",
       watchOnlyBadge: "Watch-only スタンドアロン",
       titleLine1: "傾けて狙い、",
       titleLine2: "タップで落とす。",
@@ -38,12 +38,12 @@ export const jaMessages: SiteMessages = {
       subtitleHighlight: "「重力シャッター」",
       subtitleAfter:
         "2ステップ操作により、手首を傾けて方向を決め、文字盤をタップして一気に滑らせる——小さな画面に心地よい機械的手応えを届けます。",
-      ctaPrimary: "TestFlight で先行体験",
+      ctaPrimary: "App Store で入手",
       ctaQr: "iPhone で QR 読み取り",
-      qrDialogTitle: "QR コードで TestFlight に参加",
+      qrDialogTitle: "QR コードで App Store を開く",
       qrDialogDesc:
-        "iPhone のカメラで下の QR コードを読み取り、招待を承認するとペアリング済みの Apple Watch に自動インストールされます。",
-      qrDialogDirectLink: "招待リンクを直接開く",
+        "iPhone のカメラで下の QR コードを読み取ると、App Store の Tiltroom ページが開きます。Watch-only アプリのため、ペアリング済みの Apple Watch にインストールされます。",
+      qrDialogDirectLink: "App Store リンクを直接開く",
     },
     mechanic: {
       eyebrow: "GRAVITY SHUTTER",
@@ -118,27 +118,27 @@ export const jaMessages: SiteMessages = {
         "アカウント登録なし、広告なし、外部トラッキング SDK なし。進行データはすべてお使いの Watch 内にのみ保存されます。",
     },
     install: {
-      badge: "TESTFLIGHT PUBLIC BETA",
+      badge: "AVAILABLE ON THE APP STORE",
       heading: "今すぐ Apple Watch で遊ぼう。",
-      lead: "Tiltroom は App Store 正式公開に先駆け、Apple TestFlight で無料パブリックベータを実施中。3 ステップで Watch に導入できます：",
+      lead: "Tiltroom は App Store で無料配信中。3 ステップで Watch に導入できます：",
       steps: [
         {
           step: "01",
-          title: "iPhone に TestFlight を導入",
-          desc: "未導入の場合は、App Store から Apple 公式の無料 TestFlight アプリをダウンロードしてください。",
+          title: "iPhone で App Store を開く",
+          desc: "Apple Watch とペアリング済みの iPhone で App Store アプリを開きます。",
         },
         {
           step: "02",
-          title: "Tiltroom の招待リンクを開く",
-          desc: "このページの「TestFlight に参加」を押すか、iPhone のカメラで右の QR コードを読み取ります。",
+          title: "Tiltroom を入手",
+          desc: "このページの「App Store で入手」を押すか、iPhone のカメラで右の QR コードを読み取ります。",
         },
         {
           step: "03",
-          title: "Apple Watch へ自動インストール",
-          desc: "Watch-only アプリのため、テスト参加を承認すると自動的に Apple Watch へインストールされます。",
+          title: "Apple Watch へインストール",
+          desc: "Watch-only アプリのため、Tiltroom はペアリング済みの Apple Watch にインストールされます。iPhone 側にゲーム画面はありません。",
         },
       ],
-      openInvite: "TestFlight 招待リンクを開く",
+      openAppStore: "App Store で開く",
       supportCta: "お困りですか？サポートを見る",
     },
   },
@@ -282,7 +282,7 @@ export const jaMessages: SiteMessages = {
         {
           heading: "5. バージョンについて",
           paragraphs: [
-            "App Store 版が正式リリースです。TestFlight 版はプレビュービルドであり、ステージや操作が変更される場合があり、ローカル進行データの永続性も保証されません。",
+            "App Store 版が正式リリースです。プレビューや TestFlight ビルドは保証対象外であり、ステージ・操作・ローカル進行データが変更される場合があります。",
           ],
         },
       ],
@@ -295,7 +295,7 @@ export const jaMessages: SiteMessages = {
       faqs: [
         {
           q: "Apple Watch へのインストール方法は？",
-          a: "ペアリング済みの iPhone で App Store を開き、Tiltroom を入手してください。Watch-only アプリのため Apple Watch に直接インストールされ、iPhone 側にゲーム画面はありません。watchOS 10 以降が必要です。パブリックベータ期間中は本サイトの TestFlight リンクからも導入できます。",
+          a: "ペアリング済みの iPhone で App Store を開き、Tiltroom を入手してください。Watch-only アプリのため Apple Watch に直接インストールされ、iPhone 側にゲーム画面はありません。watchOS 10 以降が必要です。",
         },
         {
           q: "重力シャッターの操作方法は？",

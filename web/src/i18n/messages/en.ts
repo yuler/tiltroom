@@ -9,26 +9,27 @@ export const enMessages: SiteMessages = {
       features: "Features",
       install: "Install",
     },
-    joinTestFlight: "Join TestFlight",
+    getOnAppStore: "Get on App Store",
     switchLanguageAria: "Switch language",
   },
   footer: {
-    metaLine: "Standalone Apple Watch App (Watch-only) · watchOS 10.0+ · TestFlight Public Beta",
+    metaLine:
+      "Standalone Apple Watch App (Watch-only) · watchOS 10.0+ · Available on the App Store",
     privacy: "Privacy Policy",
     terms: "Terms of Use",
     support: "Support",
     copyright: (year) => `© ${year} Tiltroom. All rights reserved.`,
     trademark:
-      "Apple Watch, watchOS, and TestFlight are registered trademarks of Apple Inc.",
+      "Apple Watch, watchOS, and the App Store are registered trademarks of Apple Inc.",
   },
   qr: {
-    alt: "TestFlight installation QR code",
+    alt: "App Store installation QR code",
     loading: "Generating QR code...",
-    caption: "Scan with iPhone Camera to open TestFlight",
+    caption: "Scan with iPhone Camera to open the App Store",
   },
   landing: {
     hero: {
-      betaBadge: "TestFlight Public Beta · Coming to App Store",
+      storeBadge: "Now on the App Store",
       watchOnlyBadge: "Standalone Watch-only App",
       titleLine1: "Tilt to aim,",
       titleLine2: "tap to drop.",
@@ -37,12 +38,12 @@ export const enMessages: SiteMessages = {
       subtitleHighlight: "Gravity Shutter",
       subtitleAfter:
         " splits every move into two crisp steps—tilt your wrist to lock a direction, then tap the face to release—bringing tactile precision to a tiny screen.",
-      ctaPrimary: "Join TestFlight Beta",
+      ctaPrimary: "Get on App Store",
       ctaQr: "Scan with iPhone",
-      qrDialogTitle: "Scan to Join TestFlight Beta",
+      qrDialogTitle: "Scan to Open the App Store",
       qrDialogDesc:
-        "Point your iPhone camera at the QR code below. Once accepted, Tiltroom installs automatically to your paired Apple Watch.",
-      qrDialogDirectLink: "Open invite link directly",
+        "Point your iPhone camera at the QR code below to open Tiltroom on the App Store. As a Watch-only app, it installs to your paired Apple Watch.",
+      qrDialogDirectLink: "Open App Store link directly",
     },
     mechanic: {
       eyebrow: "GRAVITY SHUTTER",
@@ -117,27 +118,27 @@ export const enMessages: SiteMessages = {
         "No accounts, no ads, no third-party analytics SDKs. All progress stays strictly on your Watch.",
     },
     install: {
-      badge: "TESTFLIGHT PUBLIC BETA",
+      badge: "AVAILABLE ON THE APP STORE",
       heading: "Play on your Apple Watch today.",
-      lead: "Tiltroom is free to try via Apple TestFlight ahead of its App Store release. Get it on your wrist in 3 quick steps:",
+      lead: "Tiltroom is free on the App Store. Get it on your wrist in 3 quick steps:",
       steps: [
         {
           step: "01",
-          title: "Install TestFlight on iPhone",
-          desc: "Download Apple's free official TestFlight app from the App Store if you don't have it yet.",
+          title: "Open the App Store on iPhone",
+          desc: "Use the App Store app on the iPhone paired with your Apple Watch.",
         },
         {
           step: "02",
-          title: "Open the Tiltroom invite",
-          desc: "Tap the TestFlight button on this page or scan the QR code with your iPhone camera.",
+          title: "Get Tiltroom",
+          desc: "Tap Get on App Store on this page, or scan the QR code with your iPhone camera.",
         },
         {
           step: "03",
           title: "Install straight to Watch",
-          desc: "As a Watch-only app, accepting the invite automatically pushes Tiltroom to your paired Apple Watch.",
+          desc: "As a Watch-only app, Tiltroom installs to your paired Apple Watch—there is no iPhone game screen.",
         },
       ],
-      openInvite: "Open TestFlight Invite",
+      openAppStore: "Open in App Store",
       supportCta: "Need help? View Support",
     },
   },
@@ -281,7 +282,7 @@ export const enMessages: SiteMessages = {
         {
           heading: "5. Versions",
           paragraphs: [
-            "The App Store release is the production version. TestFlight builds are previews where levels and controls may still change, and local progress is not guaranteed permanently.",
+            "The App Store release is the production version. Any preview or TestFlight builds are not guaranteed—levels, controls, and local progress may still change.",
           ],
         },
       ],
@@ -294,7 +295,7 @@ export const enMessages: SiteMessages = {
       faqs: [
         {
           q: "How do I install Tiltroom on Apple Watch?",
-          a: "Open the App Store on your paired iPhone and get Tiltroom. As a Watch-only app, it installs directly to your Apple Watch with no iPhone game interface. Requires watchOS 10 or later. During beta, you can also install via the TestFlight link on this site.",
+          a: "Open the App Store on your paired iPhone and get Tiltroom. As a Watch-only app, it installs directly to your Apple Watch with no iPhone game interface. Requires watchOS 10 or later.",
         },
         {
           q: "How does the Gravity Shutter work?",
