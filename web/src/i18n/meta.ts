@@ -10,7 +10,7 @@ export const PAGE_META: Record<Locale, Record<PageKind, PageMetaEntry>> = {
     home: {
       title: "Tiltroom — Gravity-Shutter Puzzle Game for Apple Watch",
       description:
-        "Tiltroom is a standalone Watch-only gravity puzzle game for Apple Watch. Tilt your wrist to aim, tap the shutter to drop. Public Beta now open on TestFlight.",
+        "Tiltroom is a standalone Watch-only gravity puzzle game for Apple Watch. Tilt your wrist to aim, tap the shutter to drop. Now available on the App Store.",
     },
     privacy: {
       title: "Privacy Policy — Tiltroom",
@@ -20,7 +20,7 @@ export const PAGE_META: Record<Locale, Record<PageKind, PageMetaEntry>> = {
     terms: {
       title: "Terms of Use — Tiltroom",
       description:
-        "Tiltroom Terms of Use for the standalone Apple Watch puzzle game distributed via TestFlight and the App Store.",
+        "Tiltroom Terms of Use for the standalone Apple Watch puzzle game available on the App Store.",
     },
     support: {
       title: "Support & FAQ — Tiltroom",
@@ -32,7 +32,7 @@ export const PAGE_META: Record<Locale, Record<PageKind, PageMetaEntry>> = {
     home: {
       title: "Tiltroom — 面向 Apple Watch 的重力快门解谜游戏",
       description:
-        "Tiltroom 是一款面向 Apple Watch 的独立（Watch-only）倾斜解谜游戏。先倾腕瞄准，再轻点快门释放滑落，现已开启 TestFlight 公测。",
+        "Tiltroom 是一款面向 Apple Watch 的独立（Watch-only）倾斜解谜游戏。先倾腕瞄准，再轻点快门释放滑落，现已登陆 App Store。",
     },
     privacy: {
       title: "隐私政策 — Tiltroom",
@@ -54,7 +54,7 @@ export const PAGE_META: Record<Locale, Record<PageKind, PageMetaEntry>> = {
     home: {
       title: "Tiltroom — Apple Watch 向け重力シャッターパズルゲーム",
       description:
-        "Tiltroom は Apple Watch 専用のスタンドアロン（Watch-only）傾斜パズルゲーム。手首を傾けて狙いを定め、タップでシャッターを切って滑らせる。TestFlight パブリックベータ公開中。",
+        "Tiltroom は Apple Watch 専用のスタンドアロン（Watch-only）傾斜パズルゲーム。手首を傾けて狙いを定め、タップでシャッターを切って滑らせる。App Store で配信中。",
     },
     privacy: {
       title: "プライバシーポリシー — Tiltroom",

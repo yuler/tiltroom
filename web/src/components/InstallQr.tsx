@@ -2,12 +2,12 @@ import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/i18n";
 
-interface TestFlightQrProps {
+interface InstallQrProps {
   url: string;
   size?: number;
 }
 
-export function TestFlightQr({ url, size = 156 }: TestFlightQrProps) {
+export function InstallQr({ url, size = 156 }: InstallQrProps) {
   const { t } = useI18n();
   const [dataUrl, setDataUrl] = useState<string>("");
 

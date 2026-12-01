@@ -30,7 +30,7 @@ export interface SiteMessages {
       readonly features: string;
       readonly install: string;
     };
-    readonly joinTestFlight: string;
+    readonly getOnAppStore: string;
     readonly switchLanguageAria: string;
   };
   readonly footer: {
@@ -48,7 +48,7 @@ export interface SiteMessages {
   };
   readonly landing: {
     readonly hero: {
-      readonly betaBadge: string;
+      readonly storeBadge: string;
       readonly watchOnlyBadge: string;
       readonly titleLine1: string;
       readonly titleLine2: string;
@@ -98,7 +98,7 @@ export interface SiteMessages {
       readonly heading: string;
       readonly lead: string;
       readonly steps: readonly InstallStepCopy[];
-      readonly openInvite: string;
+      readonly openAppStore: string;
       readonly supportCta: string;
     };
   };

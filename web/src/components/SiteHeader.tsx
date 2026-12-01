@@ -59,12 +59,12 @@ export function SiteHeader({ isSubpage = false }: SiteHeaderProps) {
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
           <a
-            href={SITE_LINKS.testflight}
+            href={SITE_LINKS.appStore}
             target="_blank"
             rel="noreferrer"
             className="inline-flex h-8 items-center gap-1 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-[#0077ed]"
           >
-            <span>{t.header.joinTestFlight}</span>
+            <span>{t.header.getOnAppStore}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </div>

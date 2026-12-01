@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
 import { InteractiveWatchDemo } from "@/components/InteractiveWatchDemo";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { TestFlightQr } from "@/components/TestFlightQr";
+import { InstallQr } from "@/components/InstallQr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -110,7 +110,7 @@ export function LandingPage() {
         <section className="mx-auto max-w-5xl px-5 pt-14 pb-16 sm:px-8 sm:pt-20">
           <div className="mx-auto max-w-3xl text-center">
             <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
-              <Badge variant="default">{hero.betaBadge}</Badge>
+              <Badge variant="default">{hero.storeBadge}</Badge>
               <Badge variant="neutral">
                 <Watch className="h-3.5 w-3.5" />
                 {hero.watchOnlyBadge}
@@ -132,7 +132,7 @@ export function LandingPage() {
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <a
-                href={SITE_LINKS.testflight}
+                href={SITE_LINKS.appStore}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-[15px] font-semibold text-primary-foreground shadow-sm transition-all hover:bg-[#0077ed] active:scale-[0.98]"
@@ -154,10 +154,10 @@ export function LandingPage() {
                   <DialogTitle>{hero.qrDialogTitle}</DialogTitle>
                   <DialogDescription>{hero.qrDialogDesc}</DialogDescription>
                   <div className="mt-6 flex justify-center">
-                    <TestFlightQr url={SITE_LINKS.testflight} size={184} />
+                    <InstallQr url={SITE_LINKS.appStore} size={184} />
                   </div>
                   <a
-                    href={SITE_LINKS.testflight}
+                    href={SITE_LINKS.appStore}
                     target="_blank"
                     rel="noreferrer"
                     className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
@@ -361,7 +361,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Bottom TestFlight CTA Banner */}
+        {/* Bottom App Store CTA Banner */}
         <section id="install" className="scroll-mt-20 pb-20 sm:pb-24">
           <div className="mx-auto max-w-5xl px-5 sm:px-8">
             <div className="overflow-hidden rounded-[36px] bg-[#1d1d1f] p-8 text-white shadow-xl sm:p-12">
@@ -396,13 +396,13 @@ export function LandingPage() {
 
                   <div className="mt-7 flex flex-wrap items-center gap-3">
                     <a
-                      href={SITE_LINKS.testflight}
+                      href={SITE_LINKS.appStore}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#1d1d1f] transition-colors hover:bg-white/90"
                     >
                       <Smartphone className="h-4 w-4" />
-                      <span>{install.openInvite}</span>
+                      <span>{install.openAppStore}</span>
                       <ArrowUpRight className="h-4 w-4" />
                     </a>
                     <a
@@ -415,7 +415,7 @@ export function LandingPage() {
                 </div>
 
                 <div className="flex justify-center lg:justify-end">
-                  <TestFlightQr url={SITE_LINKS.testflight} size={172} />
+                  <InstallQr url={SITE_LINKS.appStore} size={172} />
                 </div>
               </div>
             </div>
