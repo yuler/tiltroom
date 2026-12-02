@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "web/**"
+      - "levels/**"
       - ".github/workflows/pages.yml"
       - ".github/actions/setup-web/**"
   workflow_dispatch:
@@ -33,6 +34,8 @@ jobs:
         uses: ./.github/actions/setup-web
 
       - name: Build static site
+        env:
+          WEB_UNLOCK_PASSWORD: ${{ secrets.WEB_UNLOCK_PASSWORD }}
         run: bun run build
 
       - name: Setup Pages

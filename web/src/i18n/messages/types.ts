@@ -106,6 +106,7 @@ export interface SiteMessages {
     readonly directions: Record<Direction, string>;
     readonly toolbar: {
       readonly badge: (total: number) => string;
+      readonly trialBadge: (freeCount: number, total: number) => string;
       readonly levelStatus: (id: number, total: number, name: string) => string;
       readonly prevLevelAria: string;
       readonly nextLevelAria: string;
@@ -121,7 +122,25 @@ export interface SiteMessages {
       readonly fullscreenLabel: string;
     };
     readonly picker: {
-      readonly levelTitle: (id: number, name: string, par: number) => string;
+      readonly levelTitle: (id: number, name: string, par: number, bestMoves?: number) => string;
+      readonly lockedLevelTitle: (id: number, prevId: number) => string;
+      readonly watchOnlyLevelTitle: (id: number) => string;
+      readonly unlockRuleHint: string;
+      readonly watchOnlyTag: string;
+    };
+    readonly unlock: {
+      readonly dialogTitle: string;
+      readonly dialogDesc: (freeCount: number, total: number) => string;
+      readonly inlineTitle: (startId: number, endId: number) => string;
+      readonly inlineDesc: string;
+      readonly downloadTitle: string;
+      readonly downloadCta: string;
+      readonly passwordTitle: string;
+      readonly passwordPlaceholder: string;
+      readonly passwordSubmit: string;
+      readonly passwordChecking: string;
+      readonly passwordError: string;
+      readonly continueReplay: string;
     };
     readonly watch: {
       readonly selectLevelAria: string;
@@ -149,6 +168,7 @@ export interface SiteMessages {
       readonly blocked: string;
       readonly fell: string;
       readonly cleared: string;
+      readonly trialCleared: (freeCount: number) => string;
       readonly allCleared: (total: number) => string;
       readonly aimFirst: string;
       readonly hintExpanded: string;

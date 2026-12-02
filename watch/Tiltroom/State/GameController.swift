@@ -36,6 +36,14 @@ public final class GameController: ObservableObject {
         progress.bestMovesByLevelId.count
     }
 
+    public var highestUnlockedIndex: Int {
+        progress.highestUnlockedIndex(levels: levels)
+    }
+
+    public func isLevelUnlocked(index: Int) -> Bool {
+        progress.isUnlocked(index: index, levels: levels)
+    }
+
     public var hasCompletedOnboarding: Bool {
         progress.hasCompletedOnboarding
     }
@@ -44,7 +52,8 @@ public final class GameController: ObservableObject {
         self.levels = levels
         self.store = store
         let loaded = store.load()
-        let safeIndex = min(max(0, loaded.currentLevelIndex), max(0, levels.count - 1))
+        let maxUnlocked = loaded.highestUnlockedIndex(levels: levels)
+        let safeIndex = min(max(0, loaded.currentLevelIndex), maxUnlocked)
         let spec = levels[safeIndex]
         let parsed = PuzzleEngine.parse(grid: spec.grid)
 
@@ -65,7 +74,7 @@ public final class GameController: ObservableObject {
     }
 
     public func selectLevel(index: Int, announceTitle: Bool = false) {
-        guard levels.indices.contains(index) else { return }
+        guard isLevelUnlocked(index: index) else { return }
         cancelTasks()
         levelIndex = index
         let parsed = PuzzleEngine.parse(grid: levels[index].grid)

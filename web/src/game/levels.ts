@@ -45,4 +45,9 @@ export const DIRECTION_VECTORS: Record<Direction, readonly [number, number]> = {
 };
 
 // Generated from levels/chapters.json + levels/ch*.json via `bun scripts/sync-levels.ts`.
-export { ALL_LEVELS, LEVEL_CHAPTERS } from "./levels.generated";
+export {
+  FREE_LEVELS,
+  LEVEL_CHAPTERS,
+  TOTAL_LEVEL_COUNT,
+  WEB_FREE_LEVEL_COUNT,
+} from "./levels.generated";

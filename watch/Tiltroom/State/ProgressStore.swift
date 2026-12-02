@@ -31,6 +31,19 @@ public struct LevelProgress: Codable, Equatable, Sendable {
         self.bestMovesByLevelId = bestMovesByLevelId
         self.hasCompletedOnboarding = hasCompletedOnboarding
     }
+
+    public func highestUnlockedIndex(levels: [LevelSpec]) -> Int {
+        guard !levels.isEmpty else { return 0 }
+        var highestClearedIndex = -1
+        for (idx, spec) in levels.enumerated() where bestMovesByLevelId[spec.id] != nil {
+            highestClearedIndex = max(highestClearedIndex, idx)
+        }
+        return min(levels.count - 1, highestClearedIndex + 1)
+    }
+
+    public func isUnlocked(index: Int, levels: [LevelSpec]) -> Bool {
+        levels.indices.contains(index) && index <= highestUnlockedIndex(levels: levels)
+    }
 }
 
 public final class ProgressStore {

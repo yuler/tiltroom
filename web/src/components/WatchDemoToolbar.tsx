@@ -17,7 +17,10 @@ import { cn } from "@/lib/utils";
 interface WatchDemoToolbarProps {
   spec: LevelSpec;
   levelIdx: number;
-  totalLevels: number;
+  playableTotal: number;
+  fullTotal: number;
+  isVaultUnlocked: boolean;
+  canGoNext: boolean;
   clearedCount: number;
   pickerOpen: boolean;
   muted: boolean;
@@ -34,7 +37,10 @@ interface WatchDemoToolbarProps {
 export function WatchDemoToolbar({
   spec,
   levelIdx,
-  totalLevels,
+  playableTotal,
+  fullTotal,
+  isVaultUnlocked,
+  canGoNext,
   clearedCount,
   pickerOpen,
   muted,
@@ -59,9 +65,13 @@ export function WatchDemoToolbar({
       )}
     >
       <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-2.5">
-        <Badge variant="gold">{tb.badge(totalLevels)}</Badge>
+        <Badge variant="gold">
+          {isVaultUnlocked
+            ? tb.badge(fullTotal)
+            : tb.trialBadge(playableTotal, fullTotal)}
+        </Badge>
         <span className="truncate text-sm font-semibold text-foreground">
-          {tb.levelStatus(spec.id, totalLevels, levelName)}
+          {tb.levelStatus(spec.id, playableTotal, levelName)}
         </span>
       </div>
 
@@ -85,7 +95,7 @@ export function WatchDemoToolbar({
           aria-expanded={pickerOpen}
         >
           <Grid2x2 className="h-3.5 w-3.5 shrink-0" />
-          <span>{tb.pickerLabel(clearedCount, totalLevels)}</span>
+          <span>{tb.pickerLabel(clearedCount, playableTotal)}</span>
         </Button>
 
         <Button
@@ -93,7 +103,7 @@ export function WatchDemoToolbar({
           size="sm"
           className="px-2.5 sm:px-3"
           onClick={onNextLevel}
-          disabled={levelIdx === totalLevels - 1}
+          disabled={!canGoNext}
           aria-label={tb.nextLevelAria}
         >
           <ChevronRight className="h-3.5 w-3.5" />

@@ -262,4 +262,52 @@ final class PuzzleEngineTests: XCTestCase {
             XCTAssertFalse((level.enName ?? "").isEmpty, "Level \(level.id) missing enName")
         }
     }
+
+    func testLevelProgressUnlocksLinearlyAndMigratesLegacyClears() {
+        let levels = LevelCatalog.all
+
+        let fresh = LevelProgress()
+        XCTAssertEqual(fresh.highestUnlockedIndex(levels: levels), 0)
+        XCTAssertTrue(fresh.isUnlocked(index: 0, levels: levels))
+        XCTAssertFalse(fresh.isUnlocked(index: 1, levels: levels))
+
+        let clearedFirst = LevelProgress(bestMovesByLevelId: [1: 2])
+        XCTAssertEqual(clearedFirst.highestUnlockedIndex(levels: levels), 1)
+        XCTAssertTrue(clearedFirst.isUnlocked(index: 0, levels: levels))
+        XCTAssertTrue(clearedFirst.isUnlocked(index: 1, levels: levels))
+        XCTAssertFalse(clearedFirst.isUnlocked(index: 2, levels: levels))
+
+        // Legacy non-contiguous progress unlocks up to maxClearedIndex + 1.
+        let legacy = LevelProgress(bestMovesByLevelId: [10: 5])
+        XCTAssertEqual(legacy.highestUnlockedIndex(levels: levels), 10)
+        XCTAssertTrue(legacy.isUnlocked(index: 10, levels: levels))
+        XCTAssertFalse(legacy.isUnlocked(index: 11, levels: levels))
+
+        // Clearing the final level caps highestUnlockedIndex at levels.count - 1.
+        let allDone = LevelProgress(bestMovesByLevelId: [100: 20])
+        XCTAssertEqual(allDone.highestUnlockedIndex(levels: levels), levels.count - 1)
+    }
+
+    @MainActor
+    func testGameControllerBlocksSelectingLockedLevelAndClampsInitialIndex() {
+        let suiteName = "cc.yuler.tiltroom.tests.unlock.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let store = ProgressStore(defaults: defaults, key: "progress")
+        // Saved index points to level 20 (index 19), but only level 1 is cleared.
+        store.save(LevelProgress(currentLevelIndex: 19, bestMovesByLevelId: [1: 2]))
+
+        let controller = GameController(levels: LevelCatalog.all, store: store)
+        XCTAssertEqual(controller.highestUnlockedIndex, 1)
+        XCTAssertEqual(controller.levelIndex, 1)
+
+        // Selecting a locked level is ignored.
+        controller.selectLevel(index: 5)
+        XCTAssertEqual(controller.levelIndex, 1)
+
+        // Selecting an already-unlocked earlier level works.
+        controller.selectLevel(index: 0)
+        XCTAssertEqual(controller.levelIndex, 0)
+    }
 }
