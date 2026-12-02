@@ -74,6 +74,11 @@ export function parseLocalePath(pathname: string): {
   return { locale, rawPrefix, page };
 }
 
+function pagePath(page: PageKind): string {
+  return page === "home" ? "/" : `/${PAGE_SEGMENTS[page]}/`;
+}
+
+/** Canonical public path: English is unprefixed; zh/ja keep a locale prefix. */
 export function buildLocalePath(
   locale: Locale,
   page: PageKind,
@@ -81,39 +86,29 @@ export function buildLocalePath(
   search = "",
 ): string {
   const base =
-    page === "home" ? `/${locale}/` : `/${locale}/${PAGE_SEGMENTS[page]}/`;
+    locale === DEFAULT_LOCALE ? pagePath(page) : `/${locale}${pagePath(page)}`;
   const safeSearch = search && !search.startsWith("?") ? `?${search}` : search;
   const safeHash = hash && !hash.startsWith("#") ? `#${hash}` : hash;
   return `${base}${safeSearch}${safeHash}`;
 }
 
+/** Preference only — never sniff browser languages. Missing/unknown → English. */
 export function resolveRootLocale(
   storedLocale: string | null | undefined,
-  browserLanguages: readonly string[] | undefined,
 ): Locale {
-  const fromStorage = normalizeLocaleToken(storedLocale);
-  if (fromStorage) return fromStorage;
-
-  if (browserLanguages) {
-    for (const lang of browserLanguages) {
-      const matched = normalizeLocaleToken(lang);
-      if (matched) return matched;
-    }
-  }
-
-  return DEFAULT_LOCALE;
+  return normalizeLocaleToken(storedLocale) ?? DEFAULT_LOCALE;
 }
 
 export function resolveInitialRoute(
   pathname: string,
   storedLocale: string | null | undefined,
-  browserLanguages: readonly string[] | undefined,
   hash = "",
   search = "",
 ): {
   locale: Locale;
   page: PageKind;
   redirectTo: string | null;
+  persistLocale: Locale | null;
 } {
   const parsed = parseLocalePath(pathname);
 
@@ -122,6 +117,17 @@ export function resolveInitialRoute(
       locale: "ja",
       page: parsed.page,
       redirectTo: buildLocalePath("ja", parsed.page, hash, search),
+      persistLocale: null,
+    };
+  }
+
+  // /en/* is an explicit-English alias of the unprefixed canonical URL.
+  if (parsed.rawPrefix === "en") {
+    return {
+      locale: "en",
+      page: parsed.page,
+      redirectTo: buildLocalePath("en", parsed.page, hash, search),
+      persistLocale: "en",
     };
   }
 
@@ -130,13 +136,24 @@ export function resolveInitialRoute(
       locale: parsed.locale,
       page: parsed.page,
       redirectTo: null,
+      persistLocale: null,
     };
   }
 
-  const resolved = resolveRootLocale(storedLocale, browserLanguages);
+  const resolved = resolveRootLocale(storedLocale);
+  if (resolved === DEFAULT_LOCALE) {
+    return {
+      locale: "en",
+      page: parsed.page,
+      redirectTo: null,
+      persistLocale: null,
+    };
+  }
+
   return {
     locale: resolved,
     page: parsed.page,
     redirectTo: buildLocalePath(resolved, parsed.page, hash, search),
+    persistLocale: null,
   };
 }

@@ -8,6 +8,7 @@ import {
   type Locale,
   type PageKind,
   SUPPORTED_LOCALES,
+  buildLocalePath,
   parseLocalePath,
 } from "./src/i18n/locale";
 import { PAGE_META } from "./src/i18n/meta";
@@ -27,44 +28,47 @@ function subpageSuffix(page: PageKind): string {
   return page === "home" ? "/" : `/${page}/`;
 }
 
+function absoluteUrl(locale: Locale, page: PageKind): string {
+  return `${SITE_ORIGIN}${buildLocalePath(locale, page)}`;
+}
+
 function buildHreflangLinks(page: PageKind): string {
-  const suffix = subpageSuffix(page);
   const lines = SUPPORTED_LOCALES.map(
     (loc) =>
-      `    <link rel="alternate" hreflang="${HTML_LANG[loc]}" href="${SITE_ORIGIN}/${loc}${suffix}" />`,
+      `    <link rel="alternate" hreflang="${HTML_LANG[loc]}" href="${absoluteUrl(loc, page)}" />`,
   );
   lines.push(
-    `    <link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}/${DEFAULT_LOCALE}${suffix}" />`,
+    `    <link rel="alternate" hreflang="x-default" href="${absoluteUrl(DEFAULT_LOCALE, page)}" />`,
   );
   return lines.join("\n");
 }
 
-function buildRootRedirectScript(page: PageKind): string {
+/** On unprefixed English pages: jump to zh/ja only when the user explicitly chose them. */
+function buildPreferenceRedirectScript(page: PageKind): string {
   const suffix = JSON.stringify(subpageSuffix(page));
   const storageKey = JSON.stringify(LOCALE_STORAGE_KEY);
-  return `    <script>(function(){try{var k=${storageKey};var n=function(v){if(!v)return null;var p=String(v).trim().toLowerCase().replace(/_/g,"-").split("-")[0];if(p==="en")return"en";if(p==="zh")return"zh";if(p==="ja"||p==="jp")return"ja";return null;};var l=n(localStorage.getItem(k));if(!l){var a=Array.isArray(navigator.languages)&&navigator.languages.length?navigator.languages:(navigator.language?[navigator.language]:[]);for(var i=0;i<a.length;i++){l=n(a[i]);if(l)break;}}window.location.replace("/"+(l||"en")+${suffix}+window.location.search+window.location.hash);}catch(e){}})();</script>`;
+  return `    <script>(function(){try{var k=${storageKey};var n=function(v){if(!v)return null;var p=String(v).trim().toLowerCase().replace(/_/g,"-").split("-")[0];if(p==="en")return"en";if(p==="zh")return"zh";if(p==="ja"||p==="jp")return"ja";return null;};var l=n(localStorage.getItem(k));if(l==="zh"||l==="ja"){window.location.replace("/"+l+${suffix}+window.location.search+window.location.hash);}}catch(e){}})();</script>`;
 }
 
 function renderAppHtml(options: {
   locale: Locale;
   page: PageKind;
-  isRootRedirect: boolean;
+  injectPreferenceRedirect: boolean;
   headAssets: string;
   bodyScript: string;
 }): string {
-  const { locale, page, isRootRedirect, headAssets, bodyScript } = options;
+  const { locale, page, injectPreferenceRedirect, headAssets, bodyScript } =
+    options;
   const meta = PAGE_META[locale][page];
-  const suffix = subpageSuffix(page);
-  const canonical = `${SITE_ORIGIN}/${locale}${suffix}`;
-  const localeAttr = isRootRedirect ? "" : ` data-locale="${locale}"`;
-  const redirectLine = isRootRedirect
-    ? `\n${buildRootRedirectScript(page)}`
+  const canonical = absoluteUrl(locale, page);
+  const redirectLine = injectPreferenceRedirect
+    ? `\n${buildPreferenceRedirectScript(page)}`
     : "";
   const headAssetsBlock = headAssets ? `\n${headAssets}` : "";
   const bodyScriptBlock = bodyScript ? `\n${bodyScript}` : "";
 
   return `<!doctype html>
-<html lang="${HTML_LANG[locale]}" data-page="${page}"${localeAttr}>
+<html lang="${HTML_LANG[locale]}" data-page="${page}" data-locale="${locale}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -81,26 +85,60 @@ ${buildHreflangLinks(page)}${redirectLine}${headAssetsBlock}
 `;
 }
 
-function renderJpAliasHtml(page: PageKind): string {
-  const meta = PAGE_META.ja[page];
-  const target = `/ja${subpageSuffix(page)}`;
-  const canonical = `${SITE_ORIGIN}${target}`;
+function renderAliasRedirectHtml(options: {
+  lang: string;
+  title: string;
+  description: string;
+  targetPath: string;
+  canonicalUrl: string;
+  persistLocale?: Locale;
+}): string {
+  const { lang, title, description, targetPath, canonicalUrl, persistLocale } =
+    options;
+  const persistLine = persistLocale
+    ? `try{localStorage.setItem(${JSON.stringify(LOCALE_STORAGE_KEY)},${JSON.stringify(persistLocale)});}catch(e){}`
+    : "";
   return `<!doctype html>
-<html lang="ja">
+<html lang="${lang}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${escapeHtmlAttr(meta.title)}</title>
-    <meta name="description" content="${escapeHtmlAttr(meta.description)}" />
-    <link rel="canonical" href="${canonical}" />
-    <meta http-equiv="refresh" content="0; url=${target}" />
-    <script>window.location.replace(${JSON.stringify(target)}+window.location.search+window.location.hash);</script>
+    <title>${escapeHtmlAttr(title)}</title>
+    <meta name="description" content="${escapeHtmlAttr(description)}" />
+    <link rel="canonical" href="${canonicalUrl}" />
+    <meta http-equiv="refresh" content="0; url=${targetPath}" />
+    <script>${persistLine}window.location.replace(${JSON.stringify(targetPath)}+window.location.search+window.location.hash);</script>
   </head>
   <body>
-    <p>Redirecting to <a href="${target}">${target}</a>...</p>
+    <p>Redirecting to <a href="${targetPath}">${targetPath}</a>...</p>
   </body>
 </html>
 `;
+}
+
+function renderEnAliasHtml(page: PageKind): string {
+  const meta = PAGE_META.en[page];
+  const target = buildLocalePath("en", page);
+  return renderAliasRedirectHtml({
+    lang: "en",
+    title: meta.title,
+    description: meta.description,
+    targetPath: target,
+    canonicalUrl: `${SITE_ORIGIN}${target}`,
+    persistLocale: "en",
+  });
+}
+
+function renderJpAliasHtml(page: PageKind): string {
+  const meta = PAGE_META.ja[page];
+  const target = buildLocalePath("ja", page);
+  return renderAliasRedirectHtml({
+    lang: "ja",
+    title: meta.title,
+    description: meta.description,
+    targetPath: target,
+    canonicalUrl: `${SITE_ORIGIN}${target}`,
+  });
 }
 
 function extractBuiltAssetTags(indexHtml: string): {
@@ -150,18 +188,20 @@ export function i18nStaticPagesPlugin(): Plugin {
         }
 
         const parsed = parseLocalePath(pathname);
-        if (parsed.rawPrefix === "jp") {
-          const target = `/ja${subpageSuffix(parsed.page)}${query ? `?${query}` : ""}`;
+        if (parsed.rawPrefix === "jp" || parsed.rawPrefix === "en") {
+          const targetLocale = parsed.rawPrefix === "jp" ? "ja" : "en";
+          const target = `${buildLocalePath(targetLocale, parsed.page)}${query ? `?${query}` : ""}`;
           res.statusCode = 302;
           res.setHeader("Location", target);
           res.end();
           return;
         }
 
+        const locale = parsed.locale ?? DEFAULT_LOCALE;
         const html = renderAppHtml({
-          locale: parsed.locale ?? DEFAULT_LOCALE,
+          locale,
           page: parsed.page,
-          isRootRedirect: parsed.locale === null,
+          injectPreferenceRedirect: parsed.locale === null,
           headAssets: "",
           bodyScript: '    <script type="module" src="/src/main.tsx"></script>',
         });
@@ -184,19 +224,18 @@ export function i18nStaticPagesPlugin(): Plugin {
         writeFileSync(fullPath, content, "utf8");
       };
 
-      // Rewrite root index.html with English SEO + zero-flash redirect script.
+      // Unprefixed paths are the English canonical pages (+ preference redirect).
       writePage(
         "index.html",
         renderAppHtml({
           locale: DEFAULT_LOCALE,
           page: "home",
-          isRootRedirect: true,
+          injectPreferenceRedirect: true,
           headAssets,
           bodyScript,
         }),
       );
 
-      // Emit unprefixed subpages (/privacy/, /terms/, /support/)
       for (const page of ALL_PAGES) {
         if (page === "home") continue;
         writePage(
@@ -204,26 +243,30 @@ export function i18nStaticPagesPlugin(): Plugin {
           renderAppHtml({
             locale: DEFAULT_LOCALE,
             page,
-            isRootRedirect: true,
+            injectPreferenceRedirect: true,
             headAssets,
             bodyScript,
           }),
         );
       }
 
-      // Emit localized pages for /en/, /zh/, /ja/
+      // Prefixed locales: zh/ja are real pages; /en/* is an alias shell.
       for (const locale of SUPPORTED_LOCALES) {
         for (const page of ALL_PAGES) {
           const fileName =
             page === "home"
               ? `${locale}/index.html`
               : `${locale}/${page}/index.html`;
+          if (locale === DEFAULT_LOCALE) {
+            writePage(fileName, renderEnAliasHtml(page));
+            continue;
+          }
           writePage(
             fileName,
             renderAppHtml({
               locale,
               page,
-              isRootRedirect: false,
+              injectPreferenceRedirect: false,
               headAssets,
               bodyScript,
             }),
