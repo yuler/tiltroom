@@ -26,7 +26,7 @@ export function UnlockMoreDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn(vaultEnabled && "w-[min(94vw,640px)]")}>
+      <DialogContent className={cn(vaultEnabled && "sm:w-[min(94vw,640px)]")}>
         <DialogTitle>{t.demo.unlock.dialogTitle}</DialogTitle>
         <DialogDescription className="mb-5">
           {t.demo.unlock.dialogDesc(WEB_FREE_LEVEL_COUNT, TOTAL_LEVEL_COUNT)}

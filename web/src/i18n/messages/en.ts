@@ -10,6 +10,7 @@ export const enMessages: SiteMessages = {
       install: "Install",
     },
     getOnAppStore: "Get on App Store",
+    getOnAppStoreShort: "App Store",
     switchLanguageAria: "Switch language",
   },
   footer: {
@@ -153,6 +154,8 @@ export const enMessages: SiteMessages = {
       badge: (total) => `Same ${total} Levels as Watch`,
       trialBadge: (freeCount, total) => `Web Demo ${freeCount} of ${total} Levels`,
       levelStatus: (id, total, name) => `Level ${id} / ${total} · ${name}`,
+      levelStatusCompact: (id, name) => `Level ${id} · ${name}`,
+      swipeHint: "Swipe on the watch screen to move",
       prevLevelAria: "Previous level",
       nextLevelAria: "Next level",
       pickerLabel: (cleared, total) => `Levels (${cleared}/${total})`,
@@ -167,6 +170,8 @@ export const enMessages: SiteMessages = {
       fullscreenLabel: "Fullscreen",
     },
     picker: {
+      sheetTitle: "Select Level",
+      closeAria: "Close level picker",
       levelTitle: (id, name, par, bestMoves) =>
         bestMoves !== undefined
           ? `Level ${id} · ${name} (Par ${par} · Best ${bestMoves})`

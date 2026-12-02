@@ -62,9 +62,10 @@ export function SiteHeader({ isSubpage = false }: SiteHeaderProps) {
             href={SITE_LINKS.appStore}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-8 items-center gap-1 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-[#0077ed]"
+            className="inline-flex h-9 items-center gap-1 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-[#0077ed] sm:h-8"
           >
-            <span>{t.header.getOnAppStore}</span>
+            <span className="sm:hidden">{t.header.getOnAppStoreShort}</span>
+            <span className="hidden sm:inline">{t.header.getOnAppStore}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </div>

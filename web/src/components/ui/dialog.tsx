@@ -17,18 +17,22 @@ export function DialogContent({
 }) {
   return (
     <BaseDialog.Portal>
-      <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs transition-opacity" />
+      <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
       <BaseDialog.Popup
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2 rounded-[28px] border border-border bg-white p-7 shadow-2xl outline-none",
+          "fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] w-full overflow-y-auto rounded-t-[28px] border border-b-0 border-border bg-white px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl outline-none transition-[transform,opacity] duration-200 ease-out max-sm:data-[ending-style]:translate-y-full max-sm:data-[starting-style]:translate-y-full sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[90dvh] sm:w-[min(92vw,440px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[28px] sm:border-b sm:p-7 sm:data-[ending-style]:scale-95 sm:data-[ending-style]:opacity-0 sm:data-[starting-style]:scale-95 sm:data-[starting-style]:opacity-0",
           className,
         )}
         {...props}
       >
+        <div
+          aria-hidden="true"
+          className="mx-auto mb-3 h-1 w-10 rounded-full bg-black/15 sm:hidden"
+        />
         {children}
         <BaseDialog.Close
           aria-label={closeLabel}
-          className="absolute right-5 top-5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/5 text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground cursor-pointer"
+          className="absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/5 text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground cursor-pointer sm:top-5 sm:right-5 sm:h-8 sm:w-8"
         >
           <X className="h-4 w-4" />
         </BaseDialog.Close>
@@ -43,7 +47,7 @@ export function DialogTitle({
 }: ComponentPropsWithoutRef<typeof BaseDialog.Title>) {
   return (
     <BaseDialog.Title
-      className={cn("text-xl font-bold tracking-tight text-foreground", className)}
+      className={cn("pr-10 text-xl font-bold tracking-tight text-foreground", className)}
       {...props}
     />
   );

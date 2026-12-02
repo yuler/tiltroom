@@ -1,11 +1,11 @@
-// Toolbar UI in ./WatchDemoToolbar.tsx; progression & vault in ./useLevelProgression.ts; fullscreen in ./useStageExpanded.ts; unlock dialog in ./UnlockMoreDialog.tsx; keyboard & pointer helpers in ./watchDemoInteraction.ts
+// Toolbar in ./WatchDemoToolbar.tsx; controls in ./WatchDemoControls.tsx; picker in ./LevelPickerOverlay.tsx; progression in ./useLevelProgression.ts; fullscreen in ./useStageExpanded.ts; unlock in ./UnlockMoreDialog.tsx; interaction in ./watchDemoInteraction.ts
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GyroController } from "@/components/GyroController";
-import { LevelPickerPanel } from "@/components/LevelPickerPanel";
+import { LevelPickerOverlay } from "@/components/LevelPickerOverlay";
 import { UnlockMoreDialog } from "@/components/UnlockMoreDialog";
 import { useLevelProgression } from "@/components/useLevelProgression";
 import { useStageExpanded } from "@/components/useStageExpanded";
 import { WatchChassis } from "@/components/WatchChassis";
+import { WatchDemoControls } from "@/components/WatchDemoControls";
 import { WatchDemoToolbar } from "@/components/WatchDemoToolbar";
 import {
   shouldPlayAimCue,
@@ -413,6 +413,28 @@ export function InteractiveWatchDemo() {
 
   const rotateY = tiltVector.x * 16;
   const rotateX = -tiltVector.y * 16;
+  const trialBadge = prog.isVaultUnlocked
+    ? t.demo.toolbar.badge(TOTAL_LEVEL_COUNT)
+    : t.demo.toolbar.trialBadge(levels.length, TOTAL_LEVEL_COUNT);
+
+  const pickerProps = {
+    open: pickerOpen,
+    expanded,
+    trialBadge,
+    levels,
+    chapters: LEVEL_CHAPTERS,
+    activeChapterId: prog.activeChapterId,
+    levelIdx,
+    highestUnlockedIdx: prog.highestUnlockedIdx,
+    clearedIds: prog.clearedIds,
+    bestMovesByLevelId: prog.bestMovesByLevelId,
+    isVaultUnlocked: prog.isVaultUnlocked,
+    vaultEnabled: prog.vaultEnabled,
+    onOpenChange: setPickerOpen,
+    onSelectChapter: prog.setActiveChapterId,
+    onSelectLevel: loadLevel,
+    onUnlockWithPassword: handleUnlockWithPassword,
+  };
 
   return (
     <div
@@ -431,7 +453,7 @@ export function InteractiveWatchDemo() {
       className={cn(
         "relative outline-none",
         expanded
-          ? "fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden bg-background p-3.5 sm:p-6"
+          ? "fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden bg-background pt-[max(0.875rem,env(safe-area-inset-top))] pr-[max(0.875rem,env(safe-area-inset-right))] pb-[max(0.875rem,env(safe-area-inset-bottom))] pl-[max(0.875rem,env(safe-area-inset-left))] sm:p-6"
           : cn(
               "rounded-[32px] border bg-white/90 p-4 backdrop-blur-md transition-[box-shadow,border-color] duration-200 sm:rounded-[36px] sm:p-9",
               isFocused
@@ -466,58 +488,16 @@ export function InteractiveWatchDemo() {
         onToggleExpanded={expanded ? exitExpanded : enterExpanded}
       />
 
-      {!expanded && pickerOpen && (
-        <div className="shrink-0">
-          <LevelPickerPanel
-            levels={levels}
-            chapters={LEVEL_CHAPTERS}
-            activeChapterId={prog.activeChapterId}
-            levelIdx={levelIdx}
-            highestUnlockedIdx={prog.highestUnlockedIdx}
-            clearedIds={prog.clearedIds}
-            bestMovesByLevelId={prog.bestMovesByLevelId}
-            isVaultUnlocked={prog.isVaultUnlocked}
-            vaultEnabled={prog.vaultEnabled}
-            onSelectChapter={prog.setActiveChapterId}
-            onSelectLevel={loadLevel}
-            onUnlockWithPassword={handleUnlockWithPassword}
-          />
-        </div>
-      )}
+      {!expanded && <LevelPickerOverlay {...pickerProps} />}
 
       <div className={cn("relative", expanded && "flex min-h-0 flex-1 flex-col")}>
-        {expanded && pickerOpen && (
-          <>
-            <div
-              aria-hidden="true"
-              onClick={() => setPickerOpen(false)}
-              className="absolute inset-0 z-20 rounded-2xl bg-black/22 backdrop-blur-[2px]"
-            />
-            <div className="absolute inset-x-0 top-0 z-30 mx-auto max-h-full w-full max-w-3xl overflow-y-auto">
-              <LevelPickerPanel
-                className="mb-0 bg-white/96 shadow-2xl backdrop-blur-md"
-                levels={levels}
-                chapters={LEVEL_CHAPTERS}
-                activeChapterId={prog.activeChapterId}
-                levelIdx={levelIdx}
-                highestUnlockedIdx={prog.highestUnlockedIdx}
-                clearedIds={prog.clearedIds}
-                bestMovesByLevelId={prog.bestMovesByLevelId}
-                isVaultUnlocked={prog.isVaultUnlocked}
-                vaultEnabled={prog.vaultEnabled}
-                onSelectChapter={prog.setActiveChapterId}
-                onSelectLevel={loadLevel}
-                onUnlockWithPassword={handleUnlockWithPassword}
-              />
-            </div>
-          </>
-        )}
+        {expanded && <LevelPickerOverlay {...pickerProps} />}
 
         <div
           className={cn(
-            "flex flex-col items-center justify-center gap-8 sm:gap-9 lg:flex-row lg:items-center lg:gap-12",
+            "flex flex-col items-center justify-center gap-6 sm:gap-9 lg:flex-row lg:items-center lg:gap-12",
             expanded &&
-              "mx-auto min-h-0 w-full max-w-5xl flex-1 items-stretch gap-4 lg:items-stretch lg:gap-10",
+              "mx-auto min-h-0 w-full max-w-5xl flex-1 items-stretch gap-3 lg:items-stretch lg:gap-10",
           )}
         >
           <WatchChassis
@@ -550,58 +530,17 @@ export function InteractiveWatchDemo() {
             }
           />
 
-          <div
-            className={cn(
-              "w-full max-w-[300px]",
-              expanded &&
-                "shrink-0 self-center lg:self-center max-lg:h-[192px] max-lg:overflow-hidden",
-              expanded && !mobileGyroOpen && "max-lg:hidden",
-            )}
-          >
-            <div
-              className={cn(
-                "flex flex-col items-center",
-                expanded && "max-lg:origin-top max-lg:scale-[0.74]",
-              )}
-            >
-              <GyroController
-                aimDirection={aimDirection}
-                disabled={busy || mode !== "playing"}
-                compact={expanded}
-                onAimChange={applyAim}
-                onTrigger={executeShutter}
-              />
-
-              <button
-                type="button"
-                onClick={() => stageRef.current?.focus({ preventScroll: true })}
-                className={cn(
-                  "mt-5 w-full rounded-2xl border px-4 py-3.5 text-left text-xs leading-6 transition-all cursor-pointer",
-                  expanded && "max-lg:hidden",
-                  isFocused
-                    ? "border-champagne-strong bg-champagne-soft text-champagne-ink shadow-[0_6px_18px_rgba(227,200,142,0.25)]"
-                    : "border-border/80 bg-background text-muted-foreground hover:border-champagne-strong/60",
-                )}
-              >
-                <div className="mb-1 flex items-center gap-2 font-semibold">
-                  <span
-                    className={cn(
-                      "inline-block h-2 w-2 rounded-full transition-colors",
-                      isFocused
-                        ? "bg-champagne-strong shadow-[0_0_8px_rgba(227,200,142,0.95)]"
-                        : "bg-black/20",
-                    )}
-                  />
-                  <span className={isFocused ? "text-graphite" : "text-foreground"}>
-                    {isFocused
-                      ? t.demo.keyboardCard.focusedTitle
-                      : t.demo.keyboardCard.unfocusedTitle}
-                  </span>
-                </div>
-                <p>{t.demo.keyboardCard.body}</p>
-              </button>
-            </div>
-          </div>
+          <WatchDemoControls
+            aimDirection={aimDirection}
+            disabled={busy || mode !== "playing"}
+            expanded={expanded}
+            mobileGyroOpen={mobileGyroOpen}
+            isFocused={isFocused}
+            onAimChange={applyAim}
+            onTrigger={executeShutter}
+            onToggleMobileGyro={() => setMobileGyroOpen((v) => !v)}
+            onFocusStage={focusStage}
+          />
         </div>
       </div>
 

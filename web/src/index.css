@@ -72,3 +72,12 @@ body {
 .animate-watch-buzz {
   animation: watch-buzz 0.42s linear;
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

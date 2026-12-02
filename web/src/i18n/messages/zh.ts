@@ -18,6 +18,7 @@ export const zhMessages: SiteMessages = {
       install: "安装指南",
     },
     getOnAppStore: "前往 App Store",
+    getOnAppStoreShort: "App Store",
     switchLanguageAria: "切换语言",
   },
   footer: {
@@ -159,6 +160,8 @@ export const zhMessages: SiteMessages = {
       badge: (total) => `实机同款 ${total} 关`,
       trialBadge: (freeCount, total) => `网页试玩前 ${freeCount} 关 · 共 ${total} 关`,
       levelStatus: (id, total, name) => `第 ${id} / ${total} 关 · ${name}`,
+      levelStatusCompact: (id, name) => `第 ${id} 关 · ${name}`,
+      swipeHint: "在表盘上向四向滑动即可操控",
       prevLevelAria: "上一关",
       nextLevelAria: "下一关",
       pickerLabel: (cleared, total) => `选关 (${cleared}/${total})`,
@@ -173,6 +176,8 @@ export const zhMessages: SiteMessages = {
       fullscreenLabel: "全屏游玩",
     },
     picker: {
+      sheetTitle: "选择关卡",
+      closeAria: "关闭选关",
       levelTitle: (id, name, par, bestMoves) =>
         bestMoves !== undefined
           ? `第 ${id} 关 · ${name}（标准 ${par} 步 · 最佳 ${bestMoves} 步）`

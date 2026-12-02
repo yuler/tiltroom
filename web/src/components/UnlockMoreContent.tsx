@@ -62,13 +62,15 @@ export function UnlockMoreContent({
           <span>{u.downloadTitle}</span>
         </div>
 
-        <InstallQr url={SITE_LINKS.appStore} size={isInline ? 112 : 128} />
+        <div className="hidden sm:block">
+          <InstallQr url={SITE_LINKS.appStore} size={isInline ? 112 : 128} />
+        </div>
 
         <a
           href={SITE_LINKS.appStore}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-[#0077ed]"
+          className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-[#0077ed] sm:mt-3 sm:h-auto sm:py-2"
         >
           <span>{u.downloadCta}</span>
           <ArrowUpRight className="h-3.5 w-3.5" />

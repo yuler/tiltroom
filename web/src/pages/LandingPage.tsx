@@ -119,7 +119,9 @@ export function LandingPage() {
 
             <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-6xl sm:leading-[1.08]">
               {hero.titleLine1}
-              <span className="text-muted-foreground">{hero.titleLine2}</span>
+              <span className="block text-muted-foreground sm:inline">
+                {hero.titleLine2}
+              </span>
             </h1>
 
             <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-xl sm:leading-8">
@@ -135,7 +137,7 @@ export function LandingPage() {
                 href={SITE_LINKS.appStore}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-[15px] font-semibold text-primary-foreground shadow-sm transition-all hover:bg-[#0077ed] active:scale-[0.98]"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 text-[15px] font-semibold text-primary-foreground shadow-sm transition-all hover:bg-[#0077ed] active:scale-[0.98] sm:w-auto"
               >
                 <span>{hero.ctaPrimary}</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -144,7 +146,7 @@ export function LandingPage() {
               <Dialog>
                 <DialogTrigger
                   render={
-                    <Button variant="outline" size="lg">
+                    <Button variant="outline" size="lg" className="hidden sm:inline-flex">
                       <QrCode className="h-4 w-4" />
                       <span>{hero.ctaQr}</span>
                     </Button>
@@ -394,12 +396,12 @@ export function LandingPage() {
                     ))}
                   </div>
 
-                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                     <a
                       href={SITE_LINKS.appStore}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#1d1d1f] transition-colors hover:bg-white/90"
+                      className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#1d1d1f] transition-colors hover:bg-white/90 sm:h-11"
                     >
                       <Smartphone className="h-4 w-4" />
                       <span>{install.openAppStore}</span>
@@ -407,14 +409,14 @@ export function LandingPage() {
                     </a>
                     <a
                       href={pagePath("support")}
-                      className="inline-flex h-11 items-center rounded-full border border-white/20 px-5 text-sm font-medium text-white/85 transition-colors hover:bg-white/10"
+                      className="inline-flex h-11 items-center justify-center rounded-full border border-white/20 px-5 text-sm font-medium text-white/85 transition-colors hover:bg-white/10"
                     >
                       {install.supportCta}
                     </a>
                   </div>
                 </div>
 
-                <div className="flex justify-center lg:justify-end">
+                <div className="hidden justify-center sm:flex lg:justify-end">
                   <InstallQr url={SITE_LINKS.appStore} size={172} />
                 </div>
               </div>

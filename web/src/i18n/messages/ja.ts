@@ -10,6 +10,7 @@ export const jaMessages: SiteMessages = {
       install: "インストール",
     },
     getOnAppStore: "App Store で入手",
+    getOnAppStoreShort: "App Store",
     switchLanguageAria: "言語を切り替え",
   },
   footer: {
@@ -153,6 +154,8 @@ export const jaMessages: SiteMessages = {
       badge: (total) => `実機と同じ全 ${total} 問`,
       trialBadge: (freeCount, total) => `Web 体験版 ${freeCount} / 全 ${total} 問`,
       levelStatus: (id, total, name) => `ステージ ${id} / ${total} · ${name}`,
+      levelStatusCompact: (id, name) => `ステージ ${id} · ${name}`,
+      swipeHint: "文字盤をスワイプして操作",
       prevLevelAria: "前のステージ",
       nextLevelAria: "次のステージ",
       pickerLabel: (cleared, total) => `ステージ選択 (${cleared}/${total})`,
@@ -167,6 +170,8 @@ export const jaMessages: SiteMessages = {
       fullscreenLabel: "全画面",
     },
     picker: {
+      sheetTitle: "ステージ選択",
+      closeAria: "ステージ選択を閉じる",
       levelTitle: (id, name, par, bestMoves) =>
         bestMoves !== undefined
           ? `ステージ ${id} · ${name}（目標 ${par} 手 · 最短 ${bestMoves} 手）`
