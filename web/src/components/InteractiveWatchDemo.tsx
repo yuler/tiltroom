@@ -431,11 +431,11 @@ export function InteractiveWatchDemo() {
       className={cn(
         "relative outline-none",
         expanded
-          ? "fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden bg-[#eceae4] p-3.5 sm:p-6"
+          ? "fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden bg-background p-3.5 sm:p-6"
           : cn(
               "rounded-[32px] border bg-white/90 p-4 backdrop-blur-md transition-[box-shadow,border-color] duration-200 sm:rounded-[36px] sm:p-9",
               isFocused
-                ? "border-[#e7c27a] ring-4 ring-[#e7c27a]/22 shadow-[0_24px_70px_rgba(207,163,79,0.16)]"
+                ? "border-champagne-strong ring-4 ring-champagne/60 shadow-[0_24px_70px_rgba(227,200,142,0.22)]"
                 : "border-black/8 shadow-[0_24px_70px_rgba(0,0,0,0.07)]",
             ),
       )}
@@ -579,8 +579,8 @@ export function InteractiveWatchDemo() {
                   "mt-5 w-full rounded-2xl border px-4 py-3.5 text-left text-xs leading-6 transition-all cursor-pointer",
                   expanded && "max-lg:hidden",
                   isFocused
-                    ? "border-[#e7c27a]/80 bg-[#fbf6ea] text-[#5c4418] shadow-[0_6px_18px_rgba(231,194,122,0.22)]"
-                    : "border-border/80 bg-[#f5f5f7] text-muted-foreground hover:border-[#e7c27a]/45",
+                    ? "border-champagne-strong bg-champagne-soft text-champagne-ink shadow-[0_6px_18px_rgba(227,200,142,0.25)]"
+                    : "border-border/80 bg-background text-muted-foreground hover:border-champagne-strong/60",
                 )}
               >
                 <div className="mb-1 flex items-center gap-2 font-semibold">
@@ -588,11 +588,11 @@ export function InteractiveWatchDemo() {
                     className={cn(
                       "inline-block h-2 w-2 rounded-full transition-colors",
                       isFocused
-                        ? "bg-[#cfa34f] shadow-[0_0_8px_rgba(207,163,79,0.9)]"
+                        ? "bg-champagne-strong shadow-[0_0_8px_rgba(227,200,142,0.95)]"
                         : "bg-black/20",
                     )}
                   />
-                  <span className={isFocused ? "text-[#1d1d1f]" : "text-foreground"}>
+                  <span className={isFocused ? "text-graphite" : "text-foreground"}>
                     {isFocused
                       ? t.demo.keyboardCard.focusedTitle
                       : t.demo.keyboardCard.unfocusedTitle}

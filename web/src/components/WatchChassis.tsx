@@ -98,7 +98,7 @@ export function WatchChassis({
             className={cn(
               "relative h-full w-full bg-gradient-to-br from-[#e7e5e0] via-[#a7a39b] to-[#43403c] transition-shadow duration-200",
               isFocused
-                ? "ring-2 ring-[#e7c27a]/80 shadow-[0_32px_64px_rgba(207,163,79,0.28),inset_0_2px_1px_rgba(255,255,255,0.85),inset_0_-8px_18px_rgba(0,0,0,0.3)]"
+                ? "ring-2 ring-champagne-strong shadow-[0_32px_64px_rgba(227,200,142,0.32),inset_0_2px_1px_rgba(255,255,255,0.85),inset_0_-8px_18px_rgba(0,0,0,0.3)]"
                 : "shadow-[0_32px_64px_rgba(0,0,0,0.28),inset_0_2px_1px_rgba(255,255,255,0.85),inset_0_-8px_18px_rgba(0,0,0,0.3)]",
             )}
           >

@@ -198,7 +198,7 @@ export function LandingPage() {
               <Card className="bg-[#f5f5f7]/70 shadow-none">
                 <CardContent className="flex h-full flex-col justify-between p-8">
                   <div>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1d1d1f] text-[#e7c27a]">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-champagne text-champagne-ink">
                       <Compass className="h-6 w-6" />
                     </div>
                     <p className="mt-6 text-xs font-semibold tracking-wider text-muted-foreground">
@@ -217,13 +217,13 @@ export function LandingPage() {
                 </CardContent>
               </Card>
 
-              <Card className="bg-[#14110e] text-white shadow-lg">
+              <Card className="bg-graphite text-white shadow-lg">
                 <CardContent className="flex h-full flex-col justify-between p-8">
                   <div>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e7c27a] text-[#14110e]">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-champagne text-graphite">
                       <Aperture className="h-6 w-6" />
                     </div>
-                    <p className="mt-6 text-xs font-semibold tracking-wider text-[#e7c27a]">
+                    <p className="mt-6 text-xs font-semibold tracking-wider text-champagne">
                       {mechanic.step2Tag}
                     </p>
                     <h3 className="mt-1.5 text-2xl font-bold tracking-tight">
@@ -364,10 +364,10 @@ export function LandingPage() {
         {/* Bottom App Store CTA Banner */}
         <section id="install" className="scroll-mt-20 pb-20 sm:pb-24">
           <div className="mx-auto max-w-5xl px-5 sm:px-8">
-            <div className="overflow-hidden rounded-[36px] bg-[#1d1d1f] p-8 text-white shadow-xl sm:p-12">
+            <div className="overflow-hidden rounded-[36px] bg-graphite p-8 text-white shadow-xl sm:p-12">
               <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
                 <div>
-                  <Badge variant="gold">{install.badge}</Badge>
+                  <Badge variant="champagne">{install.badge}</Badge>
                   <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
                     {install.heading}
                   </h2>
@@ -381,7 +381,7 @@ export function LandingPage() {
                         key={s.step}
                         className="rounded-2xl border border-white/10 bg-white/[0.05] p-4"
                       >
-                        <span className="font-mono text-xs font-semibold text-[#e7c27a]">
+                        <span className="font-mono text-xs font-semibold text-champagne">
                           {s.step}
                         </span>
                         <h3 className="mt-1.5 text-sm font-bold text-white">
