@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL_LEVELS, LEVEL_CHAPTERS } from "@/game/levels";
+import { FREE_LEVELS, LEVEL_CHAPTERS } from "@/game/levels";
 import {
   buildLocalePath,
   normalizeLocaleToken,
@@ -170,7 +170,7 @@ describe("localization data completeness", () => {
         expect(chapter.titles[locale].trim().length).toBeGreaterThan(0);
       }
     }
-    for (const level of ALL_LEVELS) {
+    for (const level of FREE_LEVELS) {
       for (const locale of SUPPORTED_LOCALES) {
         expect(level.names[locale].trim().length).toBeGreaterThan(0);
       }

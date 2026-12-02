@@ -151,6 +151,7 @@ export const enMessages: SiteMessages = {
     },
     toolbar: {
       badge: (total) => `Same ${total} Levels as Watch`,
+      trialBadge: (freeCount, total) => `Web Demo ${freeCount} of ${total} Levels`,
       levelStatus: (id, total, name) => `Level ${id} / ${total} · ${name}`,
       prevLevelAria: "Previous level",
       nextLevelAria: "Next level",
@@ -166,7 +167,29 @@ export const enMessages: SiteMessages = {
       fullscreenLabel: "Fullscreen",
     },
     picker: {
-      levelTitle: (id, name, par) => `Level ${id} · ${name} (Par ${par})`,
+      levelTitle: (id, name, par, bestMoves) =>
+        bestMoves !== undefined
+          ? `Level ${id} · ${name} (Par ${par} · Best ${bestMoves})`
+          : `Level ${id} · ${name} (Par ${par})`,
+      lockedLevelTitle: (id, prevId) => `Level ${id} locked · Clear Level ${prevId} first`,
+      watchOnlyLevelTitle: (id) => `Level ${id} · Get Apple Watch app or enter password to unlock`,
+      unlockRuleHint: "Progression mode: clear the previous level to unlock the next",
+      watchOnlyTag: "Watch",
+    },
+    unlock: {
+      dialogTitle: "20-Level Web Demo Cleared!",
+      dialogDesc: (freeCount, total) =>
+        `The web demo includes the first ${freeCount} levels. Download Tiltroom for Apple Watch to play all ${total} levels, or enter an unlock password to continue here.`,
+      inlineTitle: (startId, endId) => `Levels ${startId}–${endId} · More Puzzles`,
+      inlineDesc: "The web demo includes levels 1–20. Download the Apple Watch app for all 100 levels, or enter an unlock password.",
+      downloadTitle: "Get the Apple Watch App",
+      downloadCta: "Download on App Store",
+      passwordTitle: "Have an unlock password?",
+      passwordPlaceholder: "Enter unlock password",
+      passwordSubmit: "Unlock All Levels",
+      passwordChecking: "Verifying...",
+      passwordError: "Incorrect password. Please try again.",
+      continueReplay: "Stay & replay levels 1–20",
     },
     watch: {
       selectLevelAria: "Select level",
@@ -199,6 +222,7 @@ export const enMessages: SiteMessages = {
       blocked: "Blocked",
       fell: "Fell into pit",
       cleared: "Cleared!",
+      trialCleared: (freeCount) => `All ${freeCount} demo levels cleared!`,
       allCleared: (total) => `All ${total} levels cleared!`,
       aimFirst: "Aim first",
       hintExpanded: "Swipe the face or tap Gyro in the top bar",

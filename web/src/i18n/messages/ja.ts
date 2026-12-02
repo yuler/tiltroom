@@ -151,6 +151,7 @@ export const jaMessages: SiteMessages = {
     },
     toolbar: {
       badge: (total) => `実機と同じ全 ${total} 問`,
+      trialBadge: (freeCount, total) => `Web 体験版 ${freeCount} / 全 ${total} 問`,
       levelStatus: (id, total, name) => `ステージ ${id} / ${total} · ${name}`,
       prevLevelAria: "前のステージ",
       nextLevelAria: "次のステージ",
@@ -166,7 +167,29 @@ export const jaMessages: SiteMessages = {
       fullscreenLabel: "全画面",
     },
     picker: {
-      levelTitle: (id, name, par) => `ステージ ${id} · ${name}（目標 ${par} 手）`,
+      levelTitle: (id, name, par, bestMoves) =>
+        bestMoves !== undefined
+          ? `ステージ ${id} · ${name}（目標 ${par} 手 · 最短 ${bestMoves} 手）`
+          : `ステージ ${id} · ${name}（目標 ${par} 手）`,
+      lockedLevelTitle: (id, prevId) => `ステージ ${id} は未解放 · 先にステージ ${prevId} をクリアしてください`,
+      watchOnlyLevelTitle: (id) => `ステージ ${id} · Apple Watch 版またはパスワードで解放`,
+      unlockRuleHint: "ステージ進行：前のステージをクリアすると次が解放されます",
+      watchOnlyTag: "Watch 版",
+    },
+    unlock: {
+      dialogTitle: "体験版 20 ステージ制覇！",
+      dialogDesc: (freeCount, total) =>
+        `Web 体験版では最初の ${freeCount} ステージまでプレイできます。Apple Watch 版で全 ${total} ステージを遊ぶか、パスワードを入力して Web 版で続きを解放できます。`,
+      inlineTitle: (startId, endId) => `ステージ ${startId}–${endId} · 続きのステージ`,
+      inlineDesc: "Web 体験版はステージ 1–20 まで対応しています。Apple Watch 版で全 100 問を遊ぶか、パスワードで解放してください。",
+      downloadTitle: "Apple Watch 版を入手",
+      downloadCta: "App Store で入手",
+      passwordTitle: "解放パスワードをお持ちですか？",
+      passwordPlaceholder: "パスワードを入力",
+      passwordSubmit: "全ステージを解放",
+      passwordChecking: "確認中...",
+      passwordError: "パスワードが正しくありません",
+      continueReplay: "このまま 1–20 問を再プレイ",
     },
     watch: {
       selectLevelAria: "ステージを選択",
@@ -199,6 +222,7 @@ export const jaMessages: SiteMessages = {
       blocked: "進めない",
       fell: "穴に落ちた",
       cleared: "クリア！",
+      trialCleared: (freeCount) => `体験版 ${freeCount} ステージ制覇！`,
       allCleared: (total) => `全 ${total} ステージ制覇！`,
       aimFirst: "先に傾けて狙う",
       hintExpanded: "文字盤をスワイプ、または上部のジャイロボタンを使用",

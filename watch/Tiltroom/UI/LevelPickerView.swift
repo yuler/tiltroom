@@ -4,6 +4,7 @@ public struct LevelPickerView: View {
     public let levels: [LevelSpec]
     public let chapters: [LevelChapter]
     public let currentIndex: Int
+    public let highestUnlockedIndex: Int
     public let bestMovesByLevelId: [Int: Int]
     public let onSelect: (Int) -> Void
 
@@ -14,12 +15,17 @@ public struct LevelPickerView: View {
         levels: [LevelSpec],
         chapters: [LevelChapter] = LevelCatalog.chapters,
         currentIndex: Int,
+        highestUnlockedIndex: Int? = nil,
         bestMovesByLevelId: [Int: Int],
         onSelect: @escaping (Int) -> Void
     ) {
         self.levels = levels
         self.chapters = chapters
         self.currentIndex = currentIndex
+        self.highestUnlockedIndex = highestUnlockedIndex ?? LevelProgress(
+            currentLevelIndex: currentIndex,
+            bestMovesByLevelId: bestMovesByLevelId
+        ).highestUnlockedIndex(levels: levels)
         self.bestMovesByLevelId = bestMovesByLevelId
         self.onSelect = onSelect
     }
@@ -52,6 +58,17 @@ public struct LevelPickerView: View {
                             }
                         }
 
+                        HStack(spacing: 3) {
+                            Image(systemName: "lock.fill")
+                                .font(.system(size: 8, weight: .semibold))
+                            Text("通过上一关解锁下一关")
+                                .font(.system(size: 10, weight: .medium))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        .foregroundStyle(.white.opacity(0.5))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
                         ForEach(chapters) { chapter in
                             let chapterItems = indexedLevels.filter {
                                 $0.spec.id >= chapter.startId && $0.spec.id <= chapter.endId
@@ -79,38 +96,62 @@ public struct LevelPickerView: View {
                                             let spec = item.spec
                                             let best = bestMovesByLevelId[spec.id]
                                             let isCurrent = item.index == currentIndex
+                                            let isUnlocked = item.index <= highestUnlockedIndex
                                             let isPar = (best ?? Int.max) <= spec.par
 
                                             Button {
                                                 onSelect(item.index)
                                             } label: {
                                                 ZStack(alignment: .topTrailing) {
-                                                    Text("\(spec.id)")
-                                                        .font(.system(size: 11, weight: isCurrent ? .bold : .medium, design: .rounded))
-                                                        .minimumScaleFactor(0.8)
-                                                        .lineLimit(1)
+                                                    if isUnlocked {
+                                                        Text("\(spec.id)")
+                                                            .font(.system(size: 11, weight: isCurrent ? .bold : .medium, design: .rounded))
+                                                            .minimumScaleFactor(0.8)
+                                                            .lineLimit(1)
+                                                            .frame(maxWidth: .infinity, minHeight: 27)
+                                                            .background(
+                                                                isCurrent
+                                                                    ? gold
+                                                                    : (best != nil ? Color.white.opacity(0.18) : Color.white.opacity(0.08)),
+                                                                in: RoundedRectangle(cornerRadius: 7)
+                                                            )
+                                                            .foregroundStyle(
+                                                                isCurrent
+                                                                    ? Color(red: 0.10, green: 0.08, blue: 0.05)
+                                                                    : .white
+                                                            )
+
+                                                        if isPar && !isCurrent {
+                                                            Circle()
+                                                                .fill(gold)
+                                                                .frame(width: 5, height: 5)
+                                                                .padding(3)
+                                                        }
+                                                    } else {
+                                                        HStack(spacing: 1.5) {
+                                                            Image(systemName: "lock.fill")
+                                                                .font(.system(size: 7.5, weight: .semibold))
+                                                            Text("\(spec.id)")
+                                                                .font(.system(size: 10, weight: .medium, design: .rounded))
+                                                                .minimumScaleFactor(0.7)
+                                                                .lineLimit(1)
+                                                        }
                                                         .frame(maxWidth: .infinity, minHeight: 27)
                                                         .background(
-                                                            isCurrent
-                                                                ? gold
-                                                                : (best != nil ? Color.white.opacity(0.18) : Color.white.opacity(0.08)),
+                                                            Color.white.opacity(0.04),
                                                             in: RoundedRectangle(cornerRadius: 7)
                                                         )
-                                                        .foregroundStyle(
-                                                            isCurrent
-                                                                ? Color(red: 0.10, green: 0.08, blue: 0.05)
-                                                                : .white
-                                                        )
-
-                                                    if isPar && !isCurrent {
-                                                        Circle()
-                                                            .fill(gold)
-                                                            .frame(width: 5, height: 5)
-                                                            .padding(3)
+                                                        .foregroundStyle(.white.opacity(0.32))
                                                     }
                                                 }
                                             }
                                             .buttonStyle(.plain)
+                                            .disabled(!isUnlocked)
+                                            .accessibilityLabel(
+                                                isUnlocked
+                                                    ? "\(spec.id) · \(spec.localizedName)"
+                                                    : "\(spec.id) · \(String(localized: "未解锁"))"
+                                            )
                                             .id(spec.id)
                                         }
                                     }

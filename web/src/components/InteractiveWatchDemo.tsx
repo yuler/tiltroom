@@ -1,7 +1,10 @@
-// Toolbar UI in ./WatchDemoToolbar.tsx; keyboard & pointer helpers in ./watchDemoInteraction.ts
+// Toolbar UI in ./WatchDemoToolbar.tsx; progression & vault in ./useLevelProgression.ts; fullscreen in ./useStageExpanded.ts; unlock dialog in ./UnlockMoreDialog.tsx; keyboard & pointer helpers in ./watchDemoInteraction.ts
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GyroController } from "@/components/GyroController";
 import { LevelPickerPanel } from "@/components/LevelPickerPanel";
+import { UnlockMoreDialog } from "@/components/UnlockMoreDialog";
+import { useLevelProgression } from "@/components/useLevelProgression";
+import { useStageExpanded } from "@/components/useStageExpanded";
 import { WatchChassis } from "@/components/WatchChassis";
 import { WatchDemoToolbar } from "@/components/WatchDemoToolbar";
 import {
@@ -14,7 +17,17 @@ import {
   snapVectorToDirection,
   tiltDiscrete,
 } from "@/game/engine";
-import { ALL_LEVELS, type Direction, LEVEL_CHAPTERS } from "@/game/levels";
+import {
+  type Direction,
+  LEVEL_CHAPTERS,
+  type LevelSpec,
+  TOTAL_LEVEL_COUNT,
+  WEB_FREE_LEVEL_COUNT,
+} from "@/game/levels";
+import {
+  clampLevelIndex,
+  computeHighestUnlockedIndex,
+} from "@/game/storage";
 import {
   BOARD_LOGICAL_H,
   BOARD_LOGICAL_W,
@@ -28,15 +41,13 @@ import {
   setSfxMuted,
   unlockSfx,
 } from "@/game/sfx";
-import { loadStoredProgress, saveStoredProgress } from "@/game/storage";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 export function InteractiveWatchDemo() {
   const { t } = useI18n();
-  const initialProgress = useMemo(() => loadStoredProgress(), []);
-  const [levelIdx, setLevelIdx] = useState(initialProgress.levelIdx);
-  const spec = ALL_LEVELS[levelIdx];
+  const prog = useLevelProgression();
+  const { spec, levels, levelIdx } = prog;
   const parsed = useMemo(() => parseLevel(spec), [spec]);
 
   const [gameState, setGameState] = useState<GameState>(parsed.initialState);
@@ -51,34 +62,34 @@ export function InteractiveWatchDemo() {
   const [mode, setMode] = useState<"playing" | "dead" | "won">("playing");
   const [buzz, setBuzz] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
-  const [clearedIds, setClearedIds] = useState<number[]>(
-    initialProgress.clearedIds,
-  );
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [activeChapterId, setActiveChapterId] = useState<number>(() => {
-    const startSpec = ALL_LEVELS[initialProgress.levelIdx];
-    return (
-      LEVEL_CHAPTERS.find(
-        (ch) => startSpec.id >= ch.startId && startSpec.id <= ch.endId,
-      )?.id ?? LEVEL_CHAPTERS[0].id
-    );
-  });
+  const [unlockDialogOpen, setUnlockDialogOpen] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [muted, setMuted] = useState(() => isSfxMuted());
-  const [systemFullscreen, setSystemFullscreen] = useState(false);
-  const [overlayOpen, setOverlayOpen] = useState(false);
-  const [mobileGyroOpen, setMobileGyroOpen] = useState(false);
-
-  useEffect(() => {
-    saveStoredProgress({ levelIdx, clearedIds });
-  }, [levelIdx, clearedIds]);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const timersRef = useRef<number[]>([]);
   const aimRef = useRef<Direction | null>(null);
-  const expanded = systemFullscreen || overlayOpen;
+
+  const focusStage = useCallback(() => {
+    stageRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  const {
+    expanded,
+    mobileGyroOpen,
+    setMobileGyroOpen,
+    enterExpanded,
+    exitExpanded,
+  } = useStageExpanded({
+    stageRef,
+    pickerOpen,
+    setPickerOpen,
+    focusStage,
+    onEnter: unlockSfx,
+  });
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -91,12 +102,20 @@ export function InteractiveWatchDemo() {
     timersRef.current.push(id);
   }, []);
 
-  const loadLevel = useCallback(
-    (index: number) => {
+  const openUnlockDialog = useCallback(() => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+    }
+    setUnlockDialogOpen(true);
+  }, []);
+
+  const applyLoadedLevel = useCallback(
+    (index: number, sourceLevels: readonly LevelSpec[]) => {
+      const target = sourceLevels[index];
+      if (!target) return;
       clearTimers();
-      const target = ALL_LEVELS[index];
       const next = parseLevel(target);
-      setLevelIdx(index);
+      prog.setLevelIdx(index);
       setGameState(next.initialState);
       setHistory([]);
       setMoves(0);
@@ -111,16 +130,57 @@ export function InteractiveWatchDemo() {
       const nextChapter = LEVEL_CHAPTERS.find(
         (ch) => target.id >= ch.startId && target.id <= ch.endId,
       );
-      if (nextChapter) setActiveChapterId(nextChapter.id);
+      if (nextChapter) prog.setActiveChapterId(nextChapter.id);
     },
-    [clearTimers],
+    [clearTimers, prog.setLevelIdx, prog.setActiveChapterId],
+  );
+
+  const loadLevel = useCallback(
+    (index: number) => {
+      if (!prog.isUnlocked(index)) return;
+      applyLoadedLevel(index, levels);
+    },
+    [applyLoadedLevel, levels, prog.isUnlocked],
+  );
+
+  const handleUnlockWithPassword = useCallback(
+    async (password: string): Promise<boolean> => {
+      const nextLevels = await prog.unlockWithPassword(password);
+      if (!nextLevels) return false;
+      setUnlockDialogOpen(false);
+      const restoredIdx = clampLevelIndex(
+        prog.persistedLevelIdx,
+        computeHighestUnlockedIndex(prog.clearedIds, nextLevels.length),
+        nextLevels.length,
+      );
+      if (restoredIdx >= WEB_FREE_LEVEL_COUNT) {
+        applyLoadedLevel(restoredIdx, nextLevels);
+      } else if (
+        levelIdx === WEB_FREE_LEVEL_COUNT - 1 &&
+        prog.clearedIds.includes(WEB_FREE_LEVEL_COUNT)
+      ) {
+        applyLoadedLevel(WEB_FREE_LEVEL_COUNT, nextLevels);
+      }
+      return true;
+    },
+    [
+      applyLoadedLevel,
+      levelIdx,
+      prog.clearedIds,
+      prog.persistedLevelIdx,
+      prog.unlockWithPassword,
+    ],
   );
 
   useEffect(() => clearTimers, [clearTimers]);
 
-  const focusStage = useCallback(() => {
-    stageRef.current?.focus({ preventScroll: true });
-  }, []);
+  const appliedVaultRestoreRef = useRef(false);
+  useEffect(() => {
+    if (!prog.isVaultUnlocked || appliedVaultRestoreRef.current) return;
+    if (levelIdx < WEB_FREE_LEVEL_COUNT) return;
+    appliedVaultRestoreRef.current = true;
+    applyLoadedLevel(levelIdx, levels);
+  }, [applyLoadedLevel, levelIdx, levels, prog.isVaultUnlocked]);
 
   const applyAim = useCallback(
     (dir: Direction | null, vec: { x: number; y: number }) => {
@@ -132,43 +192,6 @@ export function InteractiveWatchDemo() {
     [],
   );
 
-  useEffect(() => {
-    const onChange = () => {
-      const active = document.fullscreenElement === stageRef.current;
-      setSystemFullscreen(active);
-      if (active) {
-        focusStage();
-      } else {
-        setPickerOpen(false);
-        setMobileGyroOpen(false);
-      }
-    };
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, [focusStage]);
-
-  useEffect(() => {
-    if (!overlayOpen) return;
-    focusStage();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      if (pickerOpen) {
-        setPickerOpen(false);
-        return;
-      }
-      setOverlayOpen(false);
-      setMobileGyroOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [overlayOpen, pickerOpen, focusStage]);
-
   const toggleMuted = useCallback(() => {
     unlockSfx();
     setMuted((prev) => {
@@ -176,30 +199,6 @@ export function InteractiveWatchDemo() {
       setSfxMuted(next);
       return next;
     });
-  }, []);
-
-  const enterExpanded = useCallback(() => {
-    unlockSfx();
-    focusStage();
-    setPickerOpen(false);
-    setMobileGyroOpen(false);
-    const stage = stageRef.current;
-    if (!stage || typeof stage.requestFullscreen !== "function") {
-      setOverlayOpen(true);
-      return;
-    }
-    void stage.requestFullscreen().catch(() => {
-      setOverlayOpen(true);
-    });
-  }, [focusStage]);
-
-  const exitExpanded = useCallback(() => {
-    if (document.fullscreenElement) {
-      void document.exitFullscreen().catch(() => undefined);
-    }
-    setOverlayOpen(false);
-    setPickerOpen(false);
-    setMobileGyroOpen(false);
   }, []);
 
   const drawBoard = useCallback(() => {
@@ -282,10 +281,11 @@ export function InteractiveWatchDemo() {
         return;
       }
 
+      const nextMoves = moves + 1;
       setBusy(true);
       setBanner(null);
       setHistory((prev) => [...prev, gameState]);
-      setMoves((m) => m + 1);
+      setMoves(nextMoves);
 
       const frameMs = 56;
       outcome.frames.forEach((frame, idx) => {
@@ -316,19 +316,24 @@ export function InteractiveWatchDemo() {
         if (outcome.win) {
           setMode("won");
           playSfx("win");
-          setClearedIds((prev) =>
-            prev.includes(spec.id) ? prev : [...prev, spec.id],
-          );
-          setBanner(
-            levelIdx < ALL_LEVELS.length - 1
-              ? t.demo.banners.cleared
-              : t.demo.banners.allCleared(ALL_LEVELS.length),
-          );
-          if (levelIdx < ALL_LEVELS.length - 1) {
+          prog.markCleared(spec.id, nextMoves);
+
+          const reachedFreeCap =
+            !prog.isVaultUnlocked && spec.id === WEB_FREE_LEVEL_COUNT;
+          if (reachedFreeCap) {
+            setBanner(t.demo.banners.trialCleared(WEB_FREE_LEVEL_COUNT));
+            const openId = window.setTimeout(() => {
+              openUnlockDialog();
+            }, 950);
+            timersRef.current.push(openId);
+          } else if (levelIdx < levels.length - 1) {
+            setBanner(t.demo.banners.cleared);
             const nextId = window.setTimeout(() => {
-              loadLevel(levelIdx + 1);
+              applyLoadedLevel(levelIdx + 1, levels);
             }, 950);
             timersRef.current.push(nextId);
+          } else {
+            setBanner(t.demo.banners.allCleared(levels.length));
           }
         } else {
           playSfx(cue);
@@ -336,11 +341,26 @@ export function InteractiveWatchDemo() {
       }, outcome.frames.length * frameMs + 20);
       timersRef.current.push(finishId);
     },
-    [busy, mode, parsed.level, gameState, spec.id, levelIdx, flashBanner, loadLevel, t],
+    [
+      busy,
+      mode,
+      parsed.level,
+      gameState,
+      moves,
+      spec.id,
+      levelIdx,
+      levels,
+      prog.isVaultUnlocked,
+      prog.markCleared,
+      flashBanner,
+      openUnlockDialog,
+      applyLoadedLevel,
+      t,
+    ],
   );
 
   useWatchStageKeyboard({
-    enabled: isFocused,
+    enabled: isFocused && !unlockDialogOpen,
     busy,
     mode,
     aimDirection,
@@ -366,7 +386,11 @@ export function InteractiveWatchDemo() {
     }
 
     if (mode === "won") {
-      if (levelIdx < ALL_LEVELS.length - 1) loadLevel(levelIdx + 1);
+      if (!prog.isVaultUnlocked && spec.id === WEB_FREE_LEVEL_COUNT) {
+        openUnlockDialog();
+      } else if (levelIdx < levels.length - 1) {
+        applyLoadedLevel(levelIdx + 1, levels);
+      }
       return;
     }
 
@@ -419,14 +443,23 @@ export function InteractiveWatchDemo() {
       <WatchDemoToolbar
         spec={spec}
         levelIdx={levelIdx}
-        totalLevels={ALL_LEVELS.length}
-        clearedCount={clearedIds.length}
+        playableTotal={levels.length}
+        fullTotal={TOTAL_LEVEL_COUNT}
+        isVaultUnlocked={prog.isVaultUnlocked}
+        canGoNext={prog.canGoNext}
+        clearedCount={prog.clearedPlayableCount}
         pickerOpen={pickerOpen}
         muted={muted}
         expanded={expanded}
         mobileGyroOpen={mobileGyroOpen}
         onPrevLevel={() => loadLevel(Math.max(0, levelIdx - 1))}
-        onNextLevel={() => loadLevel(Math.min(ALL_LEVELS.length - 1, levelIdx + 1))}
+        onNextLevel={() => {
+          if (prog.isAtFreeCapCleared) {
+            openUnlockDialog();
+          } else {
+            loadLevel(levelIdx + 1);
+          }
+        }}
         onTogglePicker={() => setPickerOpen((v) => !v)}
         onToggleMuted={toggleMuted}
         onToggleMobileGyro={() => setMobileGyroOpen((v) => !v)}
@@ -436,13 +469,18 @@ export function InteractiveWatchDemo() {
       {!expanded && pickerOpen && (
         <div className="shrink-0">
           <LevelPickerPanel
-            levels={ALL_LEVELS}
+            levels={levels}
             chapters={LEVEL_CHAPTERS}
-            activeChapterId={activeChapterId}
+            activeChapterId={prog.activeChapterId}
             levelIdx={levelIdx}
-            clearedIds={clearedIds}
-            onSelectChapter={setActiveChapterId}
+            highestUnlockedIdx={prog.highestUnlockedIdx}
+            clearedIds={prog.clearedIds}
+            bestMovesByLevelId={prog.bestMovesByLevelId}
+            isVaultUnlocked={prog.isVaultUnlocked}
+            vaultEnabled={prog.vaultEnabled}
+            onSelectChapter={prog.setActiveChapterId}
             onSelectLevel={loadLevel}
+            onUnlockWithPassword={handleUnlockWithPassword}
           />
         </div>
       )}
@@ -458,19 +496,23 @@ export function InteractiveWatchDemo() {
             <div className="absolute inset-x-0 top-0 z-30 mx-auto max-h-full w-full max-w-3xl overflow-y-auto">
               <LevelPickerPanel
                 className="mb-0 bg-white/96 shadow-2xl backdrop-blur-md"
-                levels={ALL_LEVELS}
+                levels={levels}
                 chapters={LEVEL_CHAPTERS}
-                activeChapterId={activeChapterId}
+                activeChapterId={prog.activeChapterId}
                 levelIdx={levelIdx}
-                clearedIds={clearedIds}
-                onSelectChapter={setActiveChapterId}
+                highestUnlockedIdx={prog.highestUnlockedIdx}
+                clearedIds={prog.clearedIds}
+                bestMovesByLevelId={prog.bestMovesByLevelId}
+                isVaultUnlocked={prog.isVaultUnlocked}
+                vaultEnabled={prog.vaultEnabled}
+                onSelectChapter={prog.setActiveChapterId}
                 onSelectLevel={loadLevel}
+                onUnlockWithPassword={handleUnlockWithPassword}
               />
             </div>
           </>
         )}
 
-        {/* Main Stage: Authentic Apple Watch UI on left, Gyroscope Controller on right */}
         <div
           className={cn(
             "flex flex-col items-center justify-center gap-8 sm:gap-9 lg:flex-row lg:items-center lg:gap-12",
@@ -508,7 +550,6 @@ export function InteractiveWatchDemo() {
             }
           />
 
-          {/* Right Side: Tactile Gyroscope Controller */}
           <div
             className={cn(
               "w-full max-w-[300px]",
@@ -563,6 +604,13 @@ export function InteractiveWatchDemo() {
           </div>
         </div>
       </div>
+
+      <UnlockMoreDialog
+        open={unlockDialogOpen}
+        vaultEnabled={prog.vaultEnabled}
+        onOpenChange={setUnlockDialogOpen}
+        onUnlockWithPassword={handleUnlockWithPassword}
+      />
     </div>
   );
 }

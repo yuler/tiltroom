@@ -157,6 +157,7 @@ export const zhMessages: SiteMessages = {
     },
     toolbar: {
       badge: (total) => `实机同款 ${total} 关`,
+      trialBadge: (freeCount, total) => `网页试玩前 ${freeCount} 关 · 共 ${total} 关`,
       levelStatus: (id, total, name) => `第 ${id} / ${total} 关 · ${name}`,
       prevLevelAria: "上一关",
       nextLevelAria: "下一关",
@@ -172,7 +173,29 @@ export const zhMessages: SiteMessages = {
       fullscreenLabel: "全屏游玩",
     },
     picker: {
-      levelTitle: (id, name, par) => `第 ${id} 关 · ${name}（标准 ${par} 步）`,
+      levelTitle: (id, name, par, bestMoves) =>
+        bestMoves !== undefined
+          ? `第 ${id} 关 · ${name}（标准 ${par} 步 · 最佳 ${bestMoves} 步）`
+          : `第 ${id} 关 · ${name}（标准 ${par} 步）`,
+      lockedLevelTitle: (id, prevId) => `第 ${id} 关未解锁 · 请先通过第 ${prevId} 关`,
+      watchOnlyLevelTitle: (id) => `第 ${id} 关 · 下载 Apple Watch 版或输入密码解锁`,
+      unlockRuleHint: "闯关模式：通过上一关解锁下一关",
+      watchOnlyTag: "手表端",
+    },
+    unlock: {
+      dialogTitle: "前 20 关试玩已通关！",
+      dialogDesc: (freeCount, total) =>
+        `网页端默认开放前 ${freeCount} 关。下载 Apple Watch 版即可畅玩全部 ${total} 关，或输入解锁密码在网页端继续挑战。`,
+      inlineTitle: (startId, endId) => `第 ${startId}–${endId} 关 · 更多关卡`,
+      inlineDesc: "网页端仅开放前 20 关。下载 Apple Watch 版体验全部 100 关，或输入解锁密码跳过下载。",
+      downloadTitle: "下载 Apple Watch 版",
+      downloadCta: "前往 App Store 下载",
+      passwordTitle: "已有解锁密码？",
+      passwordPlaceholder: "输入解锁密码",
+      passwordSubmit: "解锁全部关卡",
+      passwordChecking: "验证中...",
+      passwordError: "密码不正确，请重试",
+      continueReplay: "留在网页重玩前 20 关",
     },
     watch: {
       selectLevelAria: "选择关卡",
@@ -205,6 +228,7 @@ export const zhMessages: SiteMessages = {
       blocked: "被挡住了",
       fell: "掉进洞了",
       cleared: "过关！",
+      trialCleared: (freeCount) => `前 ${freeCount} 关试玩通关！`,
       allCleared: (total) => `全部 ${total} 关通关！`,
       aimFirst: "先倾腕瞄准",
       hintExpanded: "直接滑动表盘，或点顶栏陀螺仪按钮",

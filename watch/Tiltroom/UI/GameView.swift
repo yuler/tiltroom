@@ -73,6 +73,7 @@ public struct GameView: View {
             LevelPickerView(
                 levels: game.levels,
                 currentIndex: game.levelIndex,
+                highestUnlockedIndex: game.highestUnlockedIndex,
                 bestMovesByLevelId: game.progress.bestMovesByLevelId,
                 onSelect: { idx in
                     showingLevels = false
