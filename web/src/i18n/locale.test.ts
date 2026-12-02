@@ -67,8 +67,9 @@ describe("parseLocalePath and buildLocalePath", () => {
     });
   });
 
-  it("builds canonical localized paths with optional search and hash", () => {
-    expect(buildLocalePath("en", "home")).toBe("/en/");
+  it("builds unprefixed English paths and prefixed zh/ja paths", () => {
+    expect(buildLocalePath("en", "home")).toBe("/");
+    expect(buildLocalePath("en", "privacy")).toBe("/privacy/");
     expect(buildLocalePath("zh", "home", "#demo")).toBe("/zh/#demo");
     expect(buildLocalePath("ja", "privacy", "", "?ref=x")).toBe(
       "/ja/privacy/?ref=x",
@@ -77,60 +78,87 @@ describe("parseLocalePath and buildLocalePath", () => {
 });
 
 describe("resolveRootLocale", () => {
-  it("prefers stored locale over browser languages", () => {
-    expect(resolveRootLocale("ja", ["zh-CN", "en-US"])).toBe("ja");
+  it("uses stored locale when present", () => {
+    expect(resolveRootLocale("ja")).toBe("ja");
+    expect(resolveRootLocale("zh-CN")).toBe("zh");
+    expect(resolveRootLocale("en")).toBe("en");
   });
 
-  it("falls back to first matching browser language when no stored locale exists", () => {
-    expect(resolveRootLocale(null, ["fr-FR", "zh-Hans-CN", "en"])).toBe("zh");
-    expect(resolveRootLocale(null, ["ja-JP"])).toBe("ja");
-  });
-
-  it("falls back to English when neither stored nor browser languages match", () => {
-    expect(resolveRootLocale(null, ["es-ES", "de-DE"])).toBe("en");
-    expect(resolveRootLocale(null, [])).toBe("en");
+  it("falls back to English when storage is missing or unsupported", () => {
+    expect(resolveRootLocale(null)).toBe("en");
+    expect(resolveRootLocale(undefined)).toBe("en");
+    expect(resolveRootLocale("es-ES")).toBe("en");
   });
 });
 
 describe("resolveInitialRoute", () => {
-  it("keeps explicit locale URLs without overriding from stored locale", () => {
-    expect(resolveInitialRoute("/ja/", "zh", ["zh-CN"])).toEqual({
+  it("keeps explicit zh/ja URLs without overriding from stored locale", () => {
+    expect(resolveInitialRoute("/ja/", "zh")).toEqual({
       locale: "ja",
       page: "home",
       redirectTo: null,
+      persistLocale: null,
     });
-    expect(resolveInitialRoute("/en/support/", "ja", ["ja-JP"])).toEqual({
-      locale: "en",
+    expect(resolveInitialRoute("/zh/support/", "en")).toEqual({
+      locale: "zh",
       page: "support",
       redirectTo: null,
+      persistLocale: null,
+    });
+  });
+
+  it("strips /en/ aliases to unprefixed English and persists en", () => {
+    expect(
+      resolveInitialRoute("/en/support/", "ja", "#top", "?utm=1"),
+    ).toEqual({
+      locale: "en",
+      page: "support",
+      redirectTo: "/support/?utm=1#top",
+      persistLocale: "en",
+    });
+    expect(resolveInitialRoute("/en/", "zh")).toEqual({
+      locale: "en",
+      page: "home",
+      redirectTo: "/",
+      persistLocale: "en",
     });
   });
 
   it("redirects /jp/ aliases to /ja/ while preserving search and hash", () => {
     expect(
-      resolveInitialRoute("/jp/terms/", "zh", ["zh-CN"], "#top", "?utm=1"),
+      resolveInitialRoute("/jp/terms/", "zh", "#top", "?utm=1"),
     ).toEqual({
       locale: "ja",
       page: "terms",
       redirectTo: "/ja/terms/?utm=1#top",
+      persistLocale: null,
     });
   });
 
-  it("redirects unprefixed routes using stored > browser > en priority", () => {
-    expect(resolveInitialRoute("/", "zh", ["en-US"], "#demo")).toEqual({
+  it("on unprefixed routes, redirects only for stored zh/ja", () => {
+    expect(resolveInitialRoute("/", "zh", "#demo")).toEqual({
       locale: "zh",
       page: "home",
       redirectTo: "/zh/#demo",
+      persistLocale: null,
     });
-    expect(resolveInitialRoute("/privacy/", null, ["ja-JP"])).toEqual({
+    expect(resolveInitialRoute("/privacy/", "ja")).toEqual({
       locale: "ja",
       page: "privacy",
       redirectTo: "/ja/privacy/",
+      persistLocale: null,
     });
-    expect(resolveInitialRoute("/support/", null, ["ko-KR"])).toEqual({
+    expect(resolveInitialRoute("/support/", "en")).toEqual({
       locale: "en",
       page: "support",
-      redirectTo: "/en/support/",
+      redirectTo: null,
+      persistLocale: null,
+    });
+    expect(resolveInitialRoute("/", null)).toEqual({
+      locale: "en",
+      page: "home",
+      redirectTo: null,
+      persistLocale: null,
     });
   });
 });

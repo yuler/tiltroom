@@ -37,14 +37,6 @@ function saveStoredLocale(locale: Locale): void {
   }
 }
 
-function getBrowserLanguages(): readonly string[] {
-  if (typeof navigator === "undefined") return [];
-  if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
-    return navigator.languages;
-  }
-  return navigator.language ? [navigator.language] : [];
-}
-
 const MESSAGES_BY_LOCALE: Record<Locale, SiteMessages> = {
   en: enMessages,
   zh: zhMessages,
@@ -64,13 +56,12 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 export function I18nProvider({ children }: { children: ReactNode }) {
   const route = useMemo(() => {
     const pathname =
-      typeof window !== "undefined" ? window.location.pathname : "/en/";
+      typeof window !== "undefined" ? window.location.pathname : "/";
     const hash = typeof window !== "undefined" ? window.location.hash : "";
     const search = typeof window !== "undefined" ? window.location.search : "";
     return resolveInitialRoute(
       pathname,
       typeof window !== "undefined" ? loadStoredLocale() : null,
-      getBrowserLanguages(),
       hash,
       search,
     );
@@ -78,6 +69,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (route.redirectTo && typeof window !== "undefined") {
+      if (route.persistLocale) {
+        saveStoredLocale(route.persistLocale);
+      }
       window.location.replace(route.redirectTo);
       return;
     }
@@ -96,7 +90,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         window.location.hash,
         window.location.search,
       );
-      if (target !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      if (
+        target !==
+        `${window.location.pathname}${window.location.search}${window.location.hash}`
+      ) {
         window.location.assign(target);
       }
     },
