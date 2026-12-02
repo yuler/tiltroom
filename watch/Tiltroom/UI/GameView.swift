@@ -185,10 +185,11 @@ public struct GameView: View {
                 showingSettings = true
             } label: {
                 Image(systemName: "gearshape.fill")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.9))
-                    .frame(width: 24, height: 24)
+                    .frame(width: 30, height: 30)
                     .background(Color.white.opacity(0.14), in: Circle())
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("设置")
@@ -199,23 +200,24 @@ public struct GameView: View {
             } label: {
                 HStack(spacing: 3) {
                     Text("\(game.currentSpec.id)")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
                         .foregroundStyle(gold)
 
                     Text("·")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.45))
 
                     Text("\(game.moveCount)/\(game.currentSpec.par)")
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
                         .foregroundStyle(game.moveCount <= game.currentSpec.par ? gold : .secondary)
                 }
                 .lineLimit(1)
-                .minimumScaleFactor(0.85)
+                .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: true, vertical: false)
                 .padding(.horizontal, 8)
-                .frame(height: 24)
+                .frame(height: 30)
                 .background(Color.white.opacity(0.12), in: Capsule())
+                .contentShape(Capsule())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("关卡")
@@ -263,21 +265,30 @@ public struct GameView: View {
     }
 
     private var footerBar: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 0) {
             Button {
                 recordTouchActivity()
                 game.undo()
             } label: {
                 Image(systemName: "arrow.uturn.backward")
-                    .font(.system(size: 12, weight: .semibold))
-                    .frame(width: 28, height: 23)
-                    .background(Color.white.opacity(game.canUndo ? 0.14 : 0.05), in: Capsule())
+                    .font(.system(size: 14, weight: .semibold))
+                    .frame(width: 30, height: 30)
+                    .background(Color.white.opacity(game.canUndo ? 0.14 : 0.05), in: Circle())
                     .foregroundStyle(game.canUndo ? .white : .white.opacity(0.3))
+                    .padding(.leading, 6)
+                    .padding(.trailing, 2.5)
+                    .padding(.top, 2)
+                    .padding(.bottom, 2)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(!game.canUndo)
+            .accessibilityLabel("撤回")
 
             primaryShutterButton
+                .padding(.horizontal, 2.5)
+                .padding(.top, 2)
+                .padding(.bottom, 2)
 
             Button {
                 recordTouchActivity()
@@ -286,16 +297,19 @@ public struct GameView: View {
                 Haptics.lockDirection()
             } label: {
                 Image(systemName: "arrow.counterclockwise")
-                    .font(.system(size: 12, weight: .semibold))
-                    .frame(width: 28, height: 23)
-                    .background(Color.white.opacity(0.14), in: Capsule())
+                    .font(.system(size: 14, weight: .semibold))
+                    .frame(width: 30, height: 30)
+                    .background(Color.white.opacity(0.14), in: Circle())
                     .foregroundStyle(.white)
+                    .padding(.leading, 2.5)
+                    .padding(.trailing, 6)
+                    .padding(.top, 2)
+                    .padding(.bottom, 2)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("重置")
         }
-        .padding(.horizontal, 6)
-        .padding(.top, 1)
-        .padding(.bottom, 1)
         .opacity(isLuminanceReduced ? 0.45 : 1.0)
     }
 
@@ -307,9 +321,13 @@ public struct GameView: View {
             } label: {
                 Text(game.hasNextLevel ? String(localized: "下一关") : String(localized: "再玩一遍"))
                     .font(.system(size: 12, weight: .bold))
-                    .frame(maxWidth: .infinity, minHeight: 23)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .padding(.horizontal, 6)
+                    .frame(maxWidth: .infinity, minHeight: 30)
                     .background(gold, in: Capsule())
                     .foregroundStyle(Color(red: 0.10, green: 0.08, blue: 0.05))
+                    .contentShape(Capsule())
             }
             .buttonStyle(.plain)
             .tiltroomPrimaryHandGesture()
@@ -320,9 +338,13 @@ public struct GameView: View {
             } label: {
                 Text("退一步")
                     .font(.system(size: 12, weight: .bold))
-                    .frame(maxWidth: .infinity, minHeight: 23)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .padding(.horizontal, 6)
+                    .frame(maxWidth: .infinity, minHeight: 30)
                     .background(gold, in: Capsule())
                     .foregroundStyle(Color(red: 0.10, green: 0.08, blue: 0.05))
+                    .contentShape(Capsule())
             }
             .buttonStyle(.plain)
             .tiltroomPrimaryHandGesture()
@@ -338,13 +360,19 @@ public struct GameView: View {
                 ZStack {
                     Text(title)
                         .font(.system(size: 12, weight: .bold))
-                        .frame(maxWidth: .infinity, minHeight: 23)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .padding(.horizontal, 6)
+                        .frame(maxWidth: .infinity, minHeight: 30)
                         .background(gold.opacity(0.24))
                         .foregroundStyle(Color(red: 0.98, green: 0.92, blue: 0.78))
 
                     Text(title)
                         .font(.system(size: 12, weight: .bold))
-                        .frame(maxWidth: .infinity, minHeight: 23)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .padding(.horizontal, 6)
+                        .frame(maxWidth: .infinity, minHeight: 30)
                         .background(gold)
                         .foregroundStyle(Color(red: 0.10, green: 0.08, blue: 0.05))
                         .mask(alignment: .leading) {
@@ -359,6 +387,7 @@ public struct GameView: View {
                     Capsule()
                         .stroke(gold.opacity(0.45), lineWidth: 1)
                 )
+                .contentShape(Capsule())
             }
             .buttonStyle(.plain)
             .tiltroomPrimaryHandGesture()
@@ -372,13 +401,14 @@ public struct GameView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .padding(.horizontal, 6)
-                    .frame(maxWidth: .infinity, minHeight: 23)
+                    .frame(maxWidth: .infinity, minHeight: 30)
                     .background(gold.opacity(0.18), in: Capsule())
                     .overlay(
                         Capsule()
                             .stroke(gold.opacity(0.55), lineWidth: 1)
                     )
                     .foregroundStyle(gold)
+                    .contentShape(Capsule())
             }
             .buttonStyle(.plain)
         } else {
@@ -390,9 +420,13 @@ public struct GameView: View {
             } label: {
                 Text(sensor.isAvailable ? String(localized: "倾腕/滑动") : String(localized: "滑动棋盘"))
                     .font(.system(size: 11, weight: .medium))
-                    .frame(maxWidth: .infinity, minHeight: 23)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .padding(.horizontal, 6)
+                    .frame(maxWidth: .infinity, minHeight: 30)
                     .background(Color.white.opacity(0.08), in: Capsule())
                     .foregroundStyle(.white.opacity(0.72))
+                    .contentShape(Capsule())
             }
             .buttonStyle(.plain)
         }
