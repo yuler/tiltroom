@@ -20,7 +20,13 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
   --color-ring: var(--ring);
-  --color-gold: #e7c27a;
+  /* Web chrome palette: graphite + champagne. The watch screen keeps marble gold to match the Watch app. */
+  --color-graphite: #1d1d1f;
+  --color-champagne: #f3e3bf;
+  --color-champagne-soft: #faf5ea;
+  --color-champagne-strong: #e3c88e;
+  --color-champagne-ink: #6f5626;
+  --color-marble: #e7c27a;
 }
 
 :root {

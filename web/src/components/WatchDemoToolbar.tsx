@@ -65,7 +65,7 @@ export function WatchDemoToolbar({
       )}
     >
       <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-2.5">
-        <Badge variant="gold">
+        <Badge variant="champagne">
           {isVaultUnlocked
             ? tb.badge(fullTotal)
             : tb.trialBadge(playableTotal, fullTotal)}

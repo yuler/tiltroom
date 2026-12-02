@@ -82,7 +82,7 @@ export function LevelPickerPanel({
               className={cn(
                 "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer",
                 isSelected
-                  ? "bg-[#14110e] text-[#e7c27a] shadow-xs"
+                  ? "bg-graphite text-white shadow-xs"
                   : isWatchOnly
                     ? "bg-white/70 text-muted-foreground/80 hover:bg-white hover:text-foreground"
                     : "bg-white text-muted-foreground hover:bg-black/5 hover:text-foreground",
@@ -97,7 +97,7 @@ export function LevelPickerPanel({
                   className={cn(
                     "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px]",
                     isSelected
-                      ? "bg-[#e7c27a]/20 text-[#e7c27a]"
+                      ? "bg-champagne/20 text-champagne"
                       : "bg-black/5 text-muted-foreground",
                   )}
                 >
@@ -108,7 +108,7 @@ export function LevelPickerPanel({
                 <span
                   className={cn(
                     "font-mono text-[10px]",
-                    isSelected ? "text-[#e7c27a]/80" : "text-muted-foreground/70",
+                    isSelected ? "text-champagne/85" : "text-muted-foreground/70",
                   )}
                 >
                   {chapterCleared}/{chapterTotal}
@@ -142,7 +142,7 @@ export function LevelPickerPanel({
             ))}
           </div>
 
-          <div className="rounded-2xl border border-[#e7c27a]/45 bg-white/90 p-4">
+          <div className="rounded-2xl border border-champagne-strong/60 bg-white/90 p-4">
             <div className="mb-3">
               <h4 className="text-sm font-semibold text-foreground">
                 {t.demo.unlock.inlineTitle(
@@ -199,9 +199,9 @@ export function LevelPickerPanel({
                 className={cn(
                   "flex h-9 items-center justify-center gap-0.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
                   isActive
-                    ? "bg-[#14110e] text-[#e7c27a] shadow-xs"
+                    ? "bg-graphite text-white shadow-xs"
                     : isCleared
-                      ? "bg-[#e7c27a]/25 text-[#7c5c1f] hover:bg-[#e7c27a]/40"
+                      ? "bg-champagne/70 text-champagne-ink hover:bg-champagne"
                       : "bg-white text-foreground hover:bg-black/5",
                 )}
               >

@@ -156,7 +156,7 @@ export function GyroController({
   return (
     <div className="flex flex-col items-center">
       <div className="mb-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-        <span className="inline-block h-2 w-2 rounded-full bg-[#e7c27a]" />
+        <span className="inline-block h-2 w-2 rounded-full bg-champagne-strong" />
         <span>
           {aimDirection
             ? gyroCopy.aimedHint(t.demo.directions[aimDirection])
@@ -174,20 +174,20 @@ export function GyroController({
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerCancel}
         className={cn(
-          "relative flex h-56 w-56 touch-none select-none items-center justify-center rounded-full border border-[#e7c27a]/35 bg-gradient-to-b from-[#fbfaf7] to-[#efeae0] shadow-[inset_0_2px_6px_rgba(255,255,255,0.95),0_16px_38px_rgba(20,17,14,0.08)] transition-shadow",
+          "relative flex h-56 w-56 touch-none select-none items-center justify-center rounded-full border border-champagne-strong/45 bg-gradient-to-b from-white to-champagne-soft shadow-[inset_0_2px_6px_rgba(255,255,255,0.95),0_16px_38px_rgba(29,29,31,0.07)] transition-shadow",
           dragging
-            ? "cursor-grabbing shadow-[inset_0_2px_6px_rgba(255,255,255,0.95),0_20px_44px_rgba(231,194,122,0.28)]"
+            ? "cursor-grabbing shadow-[inset_0_2px_6px_rgba(255,255,255,0.95),0_20px_44px_rgba(227,200,142,0.35)]"
             : "cursor-grab",
           disabled && "pointer-events-none opacity-60",
         )}
       >
-        <div className="pointer-events-none absolute inset-3 rounded-full border border-dashed border-[#b6985a]/35" />
-        <div className="pointer-events-none absolute inset-11 rounded-full border border-[#b6985a]/20 bg-[#f7f4ec]/90 shadow-inner" />
+        <div className="pointer-events-none absolute inset-3 rounded-full border border-dashed border-champagne-strong/55" />
+        <div className="pointer-events-none absolute inset-11 rounded-full border border-champagne-strong/30 bg-champagne-soft/80 shadow-inner" />
 
         {aimDirection && (
           <div
             className={cn(
-              "pointer-events-none absolute h-16 w-16 rounded-full bg-[#e7c27a]/45 blur-xl transition-all duration-150",
+              "pointer-events-none absolute h-16 w-16 rounded-full bg-champagne-strong/55 blur-xl transition-all duration-150",
               aimDirection === "up" && "-top-1",
               aimDirection === "down" && "-bottom-1",
               aimDirection === "left" && "-left-1",
@@ -205,8 +205,8 @@ export function GyroController({
           className={cn(
             "absolute top-2.5 left-1/2 -translate-x-1/2 flex h-9 w-12 items-center justify-center rounded-full text-xs font-semibold transition-all cursor-pointer",
             aimDirection === "up"
-              ? "bg-[#e7c27a] text-[#14110e] shadow-sm scale-105"
-              : "text-[#6c604e] hover:bg-[#e7c27a]/20 hover:text-[#14110e]",
+              ? "bg-graphite text-white shadow-sm scale-105"
+              : "text-muted-foreground hover:bg-champagne/70 hover:text-graphite",
           )}
         >
           <ArrowUp className="h-4 w-4" />
@@ -220,8 +220,8 @@ export function GyroController({
           className={cn(
             "absolute right-2.5 top-1/2 -translate-y-1/2 flex h-12 w-9 items-center justify-center rounded-full text-xs font-semibold transition-all cursor-pointer",
             aimDirection === "right"
-              ? "bg-[#e7c27a] text-[#14110e] shadow-sm scale-105"
-              : "text-[#6c604e] hover:bg-[#e7c27a]/20 hover:text-[#14110e]",
+              ? "bg-graphite text-white shadow-sm scale-105"
+              : "text-muted-foreground hover:bg-champagne/70 hover:text-graphite",
           )}
         >
           <ArrowRight className="h-4 w-4" />
@@ -235,8 +235,8 @@ export function GyroController({
           className={cn(
             "absolute bottom-2.5 left-1/2 -translate-x-1/2 flex h-9 w-12 items-center justify-center rounded-full text-xs font-semibold transition-all cursor-pointer",
             aimDirection === "down"
-              ? "bg-[#e7c27a] text-[#14110e] shadow-sm scale-105"
-              : "text-[#6c604e] hover:bg-[#e7c27a]/20 hover:text-[#14110e]",
+              ? "bg-graphite text-white shadow-sm scale-105"
+              : "text-muted-foreground hover:bg-champagne/70 hover:text-graphite",
           )}
         >
           <ArrowDown className="h-4 w-4" />
@@ -250,14 +250,14 @@ export function GyroController({
           className={cn(
             "absolute left-2.5 top-1/2 -translate-y-1/2 flex h-12 w-9 items-center justify-center rounded-full text-xs font-semibold transition-all cursor-pointer",
             aimDirection === "left"
-              ? "bg-[#e7c27a] text-[#14110e] shadow-sm scale-105"
-              : "text-[#6c604e] hover:bg-[#e7c27a]/20 hover:text-[#14110e]",
+              ? "bg-graphite text-white shadow-sm scale-105"
+              : "text-muted-foreground hover:bg-champagne/70 hover:text-graphite",
           )}
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
 
-        {/* Tactile Gyroscope Thumb Puck (Warm Gold / Obsidian Tiltroom Theme) */}
+        {/* Tactile Gyroscope Thumb Puck (Graphite / Champagne Theme) */}
         <div
           style={{
             transform: `translate3d(${displayedPuck.x}px, ${displayedPuck.y}px, 0)`,
@@ -266,8 +266,8 @@ export function GyroController({
             "relative z-10 flex h-20 w-20 flex-col items-center justify-center rounded-full border transition-all",
             dragging ? "duration-0 scale-105" : "duration-200 ease-out",
             aimDirection
-              ? "border-[#f3d89c] bg-gradient-to-b from-[#f0cf88] to-[#cfa34f] text-[#14110e] shadow-[0_12px_28px_rgba(207,163,79,0.45)]"
-              : "border-[#e7c27a]/65 bg-gradient-to-b from-[#2b241a] to-[#14110e] text-[#e7c27a] shadow-[0_10px_24px_rgba(20,17,14,0.28)]",
+              ? "border-graphite bg-gradient-to-b from-[#3a3a3c] to-graphite text-champagne shadow-[0_12px_28px_rgba(29,29,31,0.32),0_0_0_6px_rgba(243,227,191,0.55)]"
+              : "border-champagne-strong/70 bg-gradient-to-b from-white to-champagne text-graphite shadow-[0_10px_24px_rgba(29,29,31,0.12)]",
           )}
         >
           <GyroIcon className="h-6 w-6" />

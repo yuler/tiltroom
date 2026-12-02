@@ -36,8 +36,8 @@ export function SiteHeader({ isSubpage = false }: SiteHeaderProps) {
           href={pagePath("home")}
           className="flex items-center gap-2.5 text-foreground transition-opacity hover:opacity-80"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#14110e] shadow-xs">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#e7c27a]" />
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-graphite shadow-xs">
+            <span className="h-2.5 w-2.5 rounded-full bg-marble" />
           </span>
           <span className="text-[17px] font-bold tracking-tight">
             {APP_META.name}
