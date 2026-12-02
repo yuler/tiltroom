@@ -204,7 +204,7 @@ export function WatchChassis({
                   onClick={onUndo}
                   disabled={busy || !canUndo}
                   aria-label={watchCopy.undoAria}
-                  style={{ height: u(36), width: u(46) }}
+                  style={{ height: u(36), width: u(36) }}
                   className={cn(
                     "flex shrink-0 items-center justify-center rounded-full transition-all cursor-pointer",
                     canUndo
@@ -252,7 +252,7 @@ export function WatchChassis({
                   onClick={onRestart}
                   disabled={busy}
                   aria-label={watchCopy.restartAria}
-                  style={{ height: u(36), width: u(46) }}
+                  style={{ height: u(36), width: u(36) }}
                   className="flex shrink-0 items-center justify-center rounded-full bg-white/14 text-white transition-all hover:bg-white/22 active:scale-[0.96] cursor-pointer"
                 >
                   <RotateCcw
