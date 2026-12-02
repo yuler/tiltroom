@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   FREE_LEVELS,
   LEVEL_CHAPTERS,
@@ -6,6 +6,7 @@ import {
   WEB_FREE_LEVEL_COUNT,
 } from "@/game/levels";
 import {
+  clampLevelIndex,
   computeHighestUnlockedIndex,
   isLevelIndexUnlocked,
   loadStoredProgress,
@@ -19,6 +20,14 @@ import {
   saveCachedVaultKey,
 } from "@/game/vault";
 
+function chapterIdForLevelId(levelId: number): number {
+  return (
+    LEVEL_CHAPTERS.find(
+      (ch) => levelId >= ch.startId && levelId <= ch.endId,
+    )?.id ?? LEVEL_CHAPTERS[0].id
+  );
+}
+
 export function useLevelProgression() {
   const initialProgress = useMemo(() => loadStoredProgress(), []);
   const [extraLevels, setExtraLevels] = useState<readonly LevelSpec[] | null>(
@@ -31,26 +40,29 @@ export function useLevelProgression() {
   const isVaultUnlocked = extraLevels !== null;
   const vaultEnabled = isVaultEnabled();
 
-  const [levelIdx, setLevelIdx] = useState(initialProgress.levelIdx);
+  const [savedLevelIdx, setSavedLevelIdx] = useState(initialProgress.levelIdx);
   const [clearedIds, setClearedIds] = useState<number[]>(
     initialProgress.clearedIds,
   );
   const [bestMovesByLevelId, setBestMovesByLevelId] = useState<
     Record<number, number>
   >(initialProgress.bestMovesByLevelId);
-  const [activeChapterId, setActiveChapterId] = useState<number>(() => {
-    const startSpec = FREE_LEVELS[initialProgress.levelIdx] ?? FREE_LEVELS[0];
-    return (
-      LEVEL_CHAPTERS.find(
-        (ch) => startSpec.id >= ch.startId && startSpec.id <= ch.endId,
-      )?.id ?? LEVEL_CHAPTERS[0].id
-    );
-  });
 
   const highestUnlockedIdx = useMemo(
     () => computeHighestUnlockedIndex(clearedIds, levels.length),
     [clearedIds, levels.length],
   );
+  const levelIdx = clampLevelIndex(
+    savedLevelIdx,
+    highestUnlockedIdx,
+    levels.length,
+  );
+
+  const [activeChapterId, setActiveChapterId] = useState<number>(() => {
+    const startSpec = FREE_LEVELS[levelIdx] ?? FREE_LEVELS[0];
+    return chapterIdForLevelId(startSpec.id);
+  });
+
   const clearedPlayableCount = useMemo(
     () => clearedIds.filter((id) => id <= levels.length).length,
     [clearedIds, levels.length],
@@ -60,6 +72,14 @@ export function useLevelProgression() {
     levelIdx === WEB_FREE_LEVEL_COUNT - 1 &&
     clearedIds.includes(WEB_FREE_LEVEL_COUNT);
   const canGoNext = levelIdx < highestUnlockedIdx || isAtFreeCapCleared;
+
+  const vaultChapterSyncedRef = useRef(false);
+  useEffect(() => {
+    if (!isVaultUnlocked || vaultChapterSyncedRef.current) return;
+    vaultChapterSyncedRef.current = true;
+    const startSpec = levels[levelIdx] ?? levels[0];
+    if (startSpec) setActiveChapterId(chapterIdForLevelId(startSpec.id));
+  }, [isVaultUnlocked, levelIdx, levels]);
 
   useEffect(() => {
     let active = true;
@@ -73,8 +93,12 @@ export function useLevelProgression() {
   }, []);
 
   useEffect(() => {
-    saveStoredProgress({ levelIdx, clearedIds, bestMovesByLevelId });
-  }, [levelIdx, clearedIds, bestMovesByLevelId]);
+    saveStoredProgress({
+      levelIdx: savedLevelIdx,
+      clearedIds,
+      bestMovesByLevelId,
+    });
+  }, [savedLevelIdx, clearedIds, bestMovesByLevelId]);
 
   const isUnlocked = useCallback(
     (index: number) =>
@@ -85,14 +109,14 @@ export function useLevelProgression() {
   const markCleared = useCallback(
     (levelId: number, moves: number) => {
       const updated = recordLevelClear(
-        { levelIdx, clearedIds, bestMovesByLevelId },
+        { levelIdx: savedLevelIdx, clearedIds, bestMovesByLevelId },
         levelId,
         moves,
       );
       setClearedIds(updated.clearedIds);
       setBestMovesByLevelId(updated.bestMovesByLevelId);
     },
-    [levelIdx, clearedIds, bestMovesByLevelId],
+    [savedLevelIdx, clearedIds, bestMovesByLevelId],
   );
 
   const unlockWithPassword = useCallback(
@@ -110,7 +134,8 @@ export function useLevelProgression() {
     levels,
     spec: levels[levelIdx] ?? levels[0],
     levelIdx,
-    setLevelIdx,
+    setLevelIdx: setSavedLevelIdx,
+    persistedLevelIdx: savedLevelIdx,
     clearedIds,
     bestMovesByLevelId,
     activeChapterId,

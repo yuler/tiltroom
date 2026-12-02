@@ -25,6 +25,10 @@ import {
   WEB_FREE_LEVEL_COUNT,
 } from "@/game/levels";
 import {
+  clampLevelIndex,
+  computeHighestUnlockedIndex,
+} from "@/game/storage";
+import {
   BOARD_LOGICAL_H,
   BOARD_LOGICAL_W,
   computeBoardCanvasScale,
@@ -144,7 +148,14 @@ export function InteractiveWatchDemo() {
       const nextLevels = await prog.unlockWithPassword(password);
       if (!nextLevels) return false;
       setUnlockDialogOpen(false);
-      if (
+      const restoredIdx = clampLevelIndex(
+        prog.persistedLevelIdx,
+        computeHighestUnlockedIndex(prog.clearedIds, nextLevels.length),
+        nextLevels.length,
+      );
+      if (restoredIdx >= WEB_FREE_LEVEL_COUNT) {
+        applyLoadedLevel(restoredIdx, nextLevels);
+      } else if (
         levelIdx === WEB_FREE_LEVEL_COUNT - 1 &&
         prog.clearedIds.includes(WEB_FREE_LEVEL_COUNT)
       ) {
@@ -152,10 +163,24 @@ export function InteractiveWatchDemo() {
       }
       return true;
     },
-    [applyLoadedLevel, levelIdx, prog.clearedIds, prog.unlockWithPassword],
+    [
+      applyLoadedLevel,
+      levelIdx,
+      prog.clearedIds,
+      prog.persistedLevelIdx,
+      prog.unlockWithPassword,
+    ],
   );
 
   useEffect(() => clearTimers, [clearTimers]);
+
+  const appliedVaultRestoreRef = useRef(false);
+  useEffect(() => {
+    if (!prog.isVaultUnlocked || appliedVaultRestoreRef.current) return;
+    if (levelIdx < WEB_FREE_LEVEL_COUNT) return;
+    appliedVaultRestoreRef.current = true;
+    applyLoadedLevel(levelIdx, levels);
+  }, [applyLoadedLevel, levelIdx, levels, prog.isVaultUnlocked]);
 
   const applyAim = useCallback(
     (dir: Direction | null, vec: { x: number; y: number }) => {

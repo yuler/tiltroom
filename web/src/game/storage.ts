@@ -1,4 +1,4 @@
-import { TOTAL_LEVEL_COUNT, WEB_FREE_LEVEL_COUNT } from "./levels";
+import { TOTAL_LEVEL_COUNT } from "./levels";
 
 const STORAGE_KEY = "tiltroom:web:progress:v1";
 
@@ -73,7 +73,7 @@ export function recordLevelClear(
 }
 
 export function loadStoredProgress(
-  playableCount = WEB_FREE_LEVEL_COUNT,
+  playableCount = TOTAL_LEVEL_COUNT,
 ): StoredProgress {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
