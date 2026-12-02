@@ -31,6 +31,7 @@ export interface SiteMessages {
       readonly install: string;
     };
     readonly getOnAppStore: string;
+    readonly getOnAppStoreShort: string;
     readonly switchLanguageAria: string;
   };
   readonly footer: {
@@ -108,6 +109,8 @@ export interface SiteMessages {
       readonly badge: (total: number) => string;
       readonly trialBadge: (freeCount: number, total: number) => string;
       readonly levelStatus: (id: number, total: number, name: string) => string;
+      readonly levelStatusCompact: (id: number, name: string) => string;
+      readonly swipeHint: string;
       readonly prevLevelAria: string;
       readonly nextLevelAria: string;
       readonly pickerLabel: (cleared: number, total: number) => string;
@@ -122,6 +125,8 @@ export interface SiteMessages {
       readonly fullscreenLabel: string;
     };
     readonly picker: {
+      readonly sheetTitle: string;
+      readonly closeAria: string;
       readonly levelTitle: (id: number, name: string, par: number, bestMoves?: number) => string;
       readonly lockedLevelTitle: (id: number, prevId: number) => string;
       readonly watchOnlyLevelTitle: (id: number) => string;

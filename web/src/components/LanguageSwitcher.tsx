@@ -39,13 +39,13 @@ export function LanguageSwitcher() {
         aria-label={t.header.switchLanguageAria}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-black/10 bg-white/80 px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-white cursor-pointer"
+        className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-full border border-black/10 bg-white/80 text-xs font-medium text-foreground transition-colors hover:bg-white cursor-pointer sm:h-8 sm:w-auto sm:px-2.5"
       >
-        <Globe className="h-3.5 w-3.5 text-muted-foreground" />
-        <span>{LOCALE_SHORT_LABELS[locale]}</span>
+        <Globe className="h-4 w-4 text-muted-foreground sm:h-3.5 sm:w-3.5" />
+        <span className="hidden sm:inline">{LOCALE_SHORT_LABELS[locale]}</span>
         <ChevronDown
           className={cn(
-            "h-3 w-3 text-muted-foreground transition-transform duration-150",
+            "hidden h-3 w-3 text-muted-foreground transition-transform duration-150 sm:inline",
             open && "rotate-180",
           )}
         />
