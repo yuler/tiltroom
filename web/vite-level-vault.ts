@@ -84,7 +84,8 @@ export function levelVaultPlugin(): Plugin {
     load(id) {
       if (id !== RESOLVED_VIRTUAL_ID) return undefined;
 
-      const env = loadEnv(mode, webRoot, "");
+      const repoRoot = resolve(webRoot, "..");
+      const env = loadEnv(mode, repoRoot, "");
       const password = (
         process.env.WEB_UNLOCK_PASSWORD ??
         env.WEB_UNLOCK_PASSWORD ??
