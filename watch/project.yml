@@ -13,13 +13,14 @@ settings:
   base:
     SWIFT_VERSION: "5.9"
 targets:
-  # Xcode 26 cannot export a bare watchOS archive to App Store Connect.
-  # The watch-only template archives this iOS container and embeds the watch app under Watch/.
   TiltroomContainer:
-    type: application.watchapp2-container
+    type: application
     platform: iOS
     deploymentTarget: "17.0"
     productName: Tiltroom
+    sources:
+      - path: Shared
+      - path: iOS
     dependencies:
       - target: Tiltroom
         embed: true
@@ -30,9 +31,11 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: cc.yuler.tiltroom
         PRODUCT_NAME: Tiltroom
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Tiltroom
-        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        PRODUCT_MODULE_NAME: Tiltroom
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: iOS/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: iOS/Tiltroom.entitlements
         MARKETING_VERSION: "${APP_VERSION}"
         CURRENT_PROJECT_VERSION: "${APP_BUILD}"
         SDKROOT: iphoneos
@@ -40,9 +43,6 @@ targets:
         SUPPORTS_MACCATALYST: NO
         TARGETED_DEVICE_FAMILY: "1,2"
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
-        # The container is the uploaded iOS bundle. An empty UILaunchScreen
-        # satisfies ITMS-90870 once the archive is linked with the iOS 27 SDK.
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
         SKIP_INSTALL: NO
         PROVISIONING_PROFILE_SPECIFIER: "${CONTAINER_PROFILE_UUID}"
   Tiltroom:
@@ -51,15 +51,17 @@ targets:
     deploymentTarget: "10.0"
     productName: TiltroomWatch
     sources:
-      - path: Tiltroom
+      - path: Shared
+      - path: Watch
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: cc.yuler.tiltroom.watchkitapp
         PRODUCT_NAME: TiltroomWatch
         PRODUCT_MODULE_NAME: Tiltroom
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        INFOPLIST_FILE: Tiltroom/Info.plist
+        INFOPLIST_FILE: Watch/Info.plist
         GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Watch/TiltroomWatch.entitlements
         MARKETING_VERSION: "${APP_VERSION}"
         CURRENT_PROJECT_VERSION: "${APP_BUILD}"
         SUPPORTED_PLATFORMS: "watchos watchsimulator"
@@ -73,6 +75,21 @@ targets:
           SKIP_INSTALL: NO
         Release:
           SKIP_INSTALL: YES
+  TiltroomiOSTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: TiltroomTests
+    dependencies:
+      - target: TiltroomContainer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cc.yuler.tiltroom.iostests
+        GENERATE_INFOPLIST_FILE: YES
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
   TiltroomTests:
     type: bundle.unit-test
     platform: watchOS
@@ -100,5 +117,8 @@ schemes:
     build:
       targets:
         TiltroomContainer: all
+    test:
+      targets:
+        - TiltroomiOSTests
     archive:
       config: Release

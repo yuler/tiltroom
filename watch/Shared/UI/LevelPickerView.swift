@@ -7,9 +7,12 @@ public struct LevelPickerView: View {
     public let highestUnlockedIndex: Int
     public let bestMovesByLevelId: [Int: Int]
     public let onSelect: (Int) -> Void
+    public let onClose: (() -> Void)?
 
     private let gold = Color(red: 0.906, green: 0.761, blue: 0.478)
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 5), count: 5)
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
 
     public init(
         levels: [LevelSpec],
@@ -17,7 +20,8 @@ public struct LevelPickerView: View {
         currentIndex: Int,
         highestUnlockedIndex: Int? = nil,
         bestMovesByLevelId: [Int: Int],
-        onSelect: @escaping (Int) -> Void
+        onSelect: @escaping (Int) -> Void,
+        onClose: (() -> Void)? = nil
     ) {
         self.levels = levels
         self.chapters = chapters
@@ -28,6 +32,7 @@ public struct LevelPickerView: View {
         ).highestUnlockedIndex(levels: levels)
         self.bestMovesByLevelId = bestMovesByLevelId
         self.onSelect = onSelect
+        self.onClose = onClose
     }
 
     private var indexedLevels: [(index: Int, spec: LevelSpec)] {
@@ -38,31 +43,49 @@ public struct LevelPickerView: View {
         levels.indices.contains(currentIndex) ? levels[currentIndex] : nil
     }
 
+    private var isWatch: Bool {
+        #if os(watchOS)
+        return true
+        #else
+        return false
+        #endif
+    }
+
+    private var gridColumns: [GridItem] {
+        #if os(iOS)
+        let count = horizontalSizeClass == .regular ? 10 : 5
+        let spacing: CGFloat = horizontalSizeClass == .regular ? 10 : 8
+        return Array(repeating: GridItem(.flexible(), spacing: spacing), count: count)
+        #else
+        return Array(repeating: GridItem(.flexible(), spacing: 5), count: 5)
+        #endif
+    }
+
     public var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(spacing: 10) {
+                    VStack(spacing: isWatch ? 10 : 18) {
                         HStack(spacing: 4) {
                             Text("\(String(localized: "关卡")) \(bestMovesByLevelId.count)/\(levels.count)")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: isWatch ? 12 : 16, weight: .semibold))
                                 .foregroundStyle(gold)
                                 .lineLimit(1)
                             Spacer(minLength: 4)
                             if let current = currentLevelSpec {
                                 Text("\(current.id) · \(current.localizedName)")
-                                    .font(.system(size: 11, weight: .medium))
+                                    .font(.system(size: isWatch ? 11 : 14, weight: .medium))
                                     .foregroundStyle(.white.opacity(0.68))
                                     .lineLimit(1)
                                     .truncationMode(.tail)
                             }
                         }
 
-                        HStack(spacing: 3) {
+                        HStack(spacing: 4) {
                             Image(systemName: "lock.fill")
-                                .font(.system(size: 8, weight: .semibold))
+                                .font(.system(size: isWatch ? 8 : 11, weight: .semibold))
                             Text("通过上一关解锁下一关")
-                                .font(.system(size: 10, weight: .medium))
+                                .font(.system(size: isWatch ? 10 : 13, weight: .medium))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                         }
@@ -78,20 +101,20 @@ public struct LevelPickerView: View {
                                     bestMovesByLevelId[$0.spec.id] != nil
                                 }.count
 
-                                VStack(alignment: .leading, spacing: 5) {
+                                VStack(alignment: .leading, spacing: isWatch ? 5 : 10) {
                                     HStack(spacing: 4) {
                                         Text("\(chapter.localizedTitle) · \(chapter.startId)-\(chapter.endId)")
-                                            .font(.system(size: 11, weight: .semibold))
-                                            .foregroundStyle(.white.opacity(0.82))
+                                            .font(.system(size: isWatch ? 11 : 15, weight: .semibold))
+                                            .foregroundStyle(.white.opacity(0.85))
                                             .lineLimit(1)
                                         Spacer(minLength: 2)
                                         Text("\(clearedCount)/\(chapterItems.count)")
-                                            .font(.system(size: 10, weight: .medium, design: .monospaced))
+                                            .font(.system(size: isWatch ? 10 : 13, weight: .medium, design: .monospaced))
                                             .foregroundStyle(clearedCount == chapterItems.count ? gold : .white.opacity(0.5))
                                     }
                                     .padding(.horizontal, 2)
 
-                                    LazyVGrid(columns: columns, spacing: 5) {
+                                    LazyVGrid(columns: gridColumns, spacing: isWatch ? 5 : 8) {
                                         ForEach(chapterItems, id: \.spec.id) { item in
                                             let spec = item.spec
                                             let best = bestMovesByLevelId[spec.id]
@@ -105,15 +128,15 @@ public struct LevelPickerView: View {
                                                 ZStack(alignment: .topTrailing) {
                                                     if isUnlocked {
                                                         Text("\(spec.id)")
-                                                            .font(.system(size: 11, weight: isCurrent ? .bold : .medium, design: .rounded))
+                                                            .font(.system(size: isWatch ? 11 : 15, weight: isCurrent ? .bold : .medium, design: .rounded))
                                                             .minimumScaleFactor(0.8)
                                                             .lineLimit(1)
-                                                            .frame(maxWidth: .infinity, minHeight: 27)
+                                                            .frame(maxWidth: .infinity, minHeight: isWatch ? 27 : 44)
                                                             .background(
                                                                 isCurrent
                                                                     ? gold
                                                                     : (best != nil ? Color.white.opacity(0.18) : Color.white.opacity(0.08)),
-                                                                in: RoundedRectangle(cornerRadius: 7)
+                                                                in: RoundedRectangle(cornerRadius: isWatch ? 7 : 10)
                                                             )
                                                             .foregroundStyle(
                                                                 isCurrent
@@ -124,22 +147,22 @@ public struct LevelPickerView: View {
                                                         if isPar && !isCurrent {
                                                             Circle()
                                                                 .fill(gold)
-                                                                .frame(width: 5, height: 5)
-                                                                .padding(3)
+                                                                .frame(width: isWatch ? 5 : 6, height: isWatch ? 5 : 6)
+                                                                .padding(isWatch ? 3 : 5)
                                                         }
                                                     } else {
-                                                        HStack(spacing: 1.5) {
+                                                        HStack(spacing: isWatch ? 1.5 : 3) {
                                                             Image(systemName: "lock.fill")
-                                                                .font(.system(size: 7.5, weight: .semibold))
+                                                                .font(.system(size: isWatch ? 7.5 : 10, weight: .semibold))
                                                             Text("\(spec.id)")
-                                                                .font(.system(size: 10, weight: .medium, design: .rounded))
+                                                                .font(.system(size: isWatch ? 10 : 14, weight: .medium, design: .rounded))
                                                                 .minimumScaleFactor(0.7)
                                                                 .lineLimit(1)
                                                         }
-                                                        .frame(maxWidth: .infinity, minHeight: 27)
+                                                        .frame(maxWidth: .infinity, minHeight: isWatch ? 27 : 44)
                                                         .background(
                                                             Color.white.opacity(0.04),
-                                                            in: RoundedRectangle(cornerRadius: 7)
+                                                            in: RoundedRectangle(cornerRadius: isWatch ? 7 : 10)
                                                         )
                                                         .foregroundStyle(.white.opacity(0.32))
                                                     }
@@ -159,9 +182,10 @@ public struct LevelPickerView: View {
                             }
                         }
                     }
-                    .padding(.horizontal, 4)
-                    .padding(.bottom, 8)
+                    .padding(.horizontal, isWatch ? 4 : 16)
+                    .padding(.vertical, isWatch ? 4 : 12)
                 }
+                .background(Color(red: 0.078, green: 0.067, blue: 0.055).ignoresSafeArea())
                 .onAppear {
                     if let targetId = currentLevelSpec?.id {
                         DispatchQueue.main.async {
@@ -170,6 +194,19 @@ public struct LevelPickerView: View {
                     }
                 }
             }
+            #if os(iOS)
+            .navigationTitle("关卡")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if let onClose {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("完成") {
+                            onClose()
+                        }
+                    }
+                }
+            }
+            #endif
         }
     }
 }

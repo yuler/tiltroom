@@ -4,21 +4,29 @@ public struct LevelProgress: Codable, Equatable, Sendable {
     public var currentLevelIndex: Int
     public var bestMovesByLevelId: [Int: Int]
     public var hasCompletedOnboarding: Bool
+    public var resetEpoch: Int
+    public var currentLevelUpdatedAt: TimeInterval
 
     public init(
         currentLevelIndex: Int = 0,
         bestMovesByLevelId: [Int: Int] = [:],
-        hasCompletedOnboarding: Bool = false
+        hasCompletedOnboarding: Bool = false,
+        resetEpoch: Int = 0,
+        currentLevelUpdatedAt: TimeInterval = 0
     ) {
         self.currentLevelIndex = currentLevelIndex
         self.bestMovesByLevelId = bestMovesByLevelId
         self.hasCompletedOnboarding = hasCompletedOnboarding
+        self.resetEpoch = resetEpoch
+        self.currentLevelUpdatedAt = currentLevelUpdatedAt
     }
 
     private enum CodingKeys: String, CodingKey {
         case currentLevelIndex
         case bestMovesByLevelId
         case hasCompletedOnboarding
+        case resetEpoch
+        case currentLevelUpdatedAt
     }
 
     public init(from decoder: Decoder) throws {
@@ -27,9 +35,13 @@ public struct LevelProgress: Codable, Equatable, Sendable {
         let bestMovesByLevelId = try container.decodeIfPresent([Int: Int].self, forKey: .bestMovesByLevelId) ?? [:]
         let hasCompletedOnboarding = try container.decodeIfPresent(Bool.self, forKey: .hasCompletedOnboarding)
             ?? !bestMovesByLevelId.isEmpty
+        let resetEpoch = try container.decodeIfPresent(Int.self, forKey: .resetEpoch) ?? 0
+        let currentLevelUpdatedAt = try container.decodeIfPresent(TimeInterval.self, forKey: .currentLevelUpdatedAt) ?? 0
         self.currentLevelIndex = currentLevelIndex
         self.bestMovesByLevelId = bestMovesByLevelId
         self.hasCompletedOnboarding = hasCompletedOnboarding
+        self.resetEpoch = resetEpoch
+        self.currentLevelUpdatedAt = currentLevelUpdatedAt
     }
 
     public func highestUnlockedIndex(levels: [LevelSpec]) -> Int {

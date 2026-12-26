@@ -25,12 +25,24 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSMotionUsageDescription</key>
-	<string>Tiltroom 读取手腕重力倾角，用于瞄准重力快门的滑落方向。</string>
-	<key>WKApplication</key>
-	<true/>
-	<key>WKSupportsAlwaysOnDisplay</key>
-	<true/>
-	<key>WKWatchOnly</key>
-	<true/>
+	<string>Tiltroom 读取设备重力倾角，用于瞄准重力快门的滑落方向。</string>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleLightContent</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
 </dict>
 </plist>

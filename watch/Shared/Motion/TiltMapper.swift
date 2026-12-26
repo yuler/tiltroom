@@ -1,5 +1,12 @@
 import Foundation
 
+public enum ScreenTiltOrientation: Equatable, Sendable {
+    case portrait
+    case portraitUpsideDown
+    case landscapeLeft
+    case landscapeRight
+}
+
 public struct TiltSample: Equatable, Sendable {
     public let direction: Direction?
     public let intensity: Double
@@ -12,9 +19,8 @@ public struct TiltSample: Equatable, Sendable {
 
 /// Pure screen-space tilt mapper for Gravity Shutter.
 ///
-/// CoreMotion reports physical chassis coordinates regardless of crown orientation,
-/// so when the Digital Crown is worn on the left we rotate X/Y by 180 degrees to align
-/// with the flipped watchOS screen.
+/// CoreMotion reports physical chassis coordinates regardless of crown or screen
+/// orientation, so we map raw `(gx, gy)` into screen-space `(+x right, +y down)`.
 ///
 /// Asymmetric thresholds keep downward pitch more sensitive than upward pitch so
 /// players can lock `.down` without pitching the watch far enough to trigger
@@ -45,10 +51,28 @@ public struct TiltMapper: Sendable {
     }
 
     public static func screenGravity(gx: Double, gy: Double, crownOnLeft: Bool) -> (x: Double, y: Double) {
-        if crownOnLeft {
+        screenGravity(
+            gx: gx,
+            gy: gy,
+            orientation: crownOnLeft ? .portraitUpsideDown : .portrait
+        )
+    }
+
+    public static func screenGravity(
+        gx: Double,
+        gy: Double,
+        orientation: ScreenTiltOrientation
+    ) -> (x: Double, y: Double) {
+        switch orientation {
+        case .portrait:
+            return (gx, -gy)
+        case .portraitUpsideDown:
             return (-gx, gy)
+        case .landscapeRight:
+            return (-gy, gx)
+        case .landscapeLeft:
+            return (gy, -gx)
         }
-        return (gx, -gy)
     }
 
     public mutating func resetBaseline() {
@@ -64,7 +88,19 @@ public struct TiltMapper: Sendable {
     }
 
     public mutating func update(gx: Double, gy: Double, crownOnLeft: Bool) -> TiltSample {
-        let screen = Self.screenGravity(gx: gx, gy: gy, crownOnLeft: crownOnLeft)
+        update(
+            gx: gx,
+            gy: gy,
+            orientation: crownOnLeft ? .portraitUpsideDown : .portrait
+        )
+    }
+
+    public mutating func update(
+        gx: Double,
+        gy: Double,
+        orientation: ScreenTiltOrientation
+    ) -> TiltSample {
+        let screen = Self.screenGravity(gx: gx, gy: gy, orientation: orientation)
         guard let baseX = neutralX, let baseY = neutralY else {
             neutralX = screen.x
             neutralY = screen.y
@@ -84,7 +120,7 @@ public struct TiltMapper: Sendable {
         let dy = smoothY
         let pitchEnter = dy > 0 ? config.enterPitchDown : config.enterPitchUp
 
-        // Hysteresis: keep current direction until wrist pulls clearly back inside exit threshold.
+        // Hysteresis: keep current direction until tilted clearly back inside exit threshold.
         if let active = currentDirection {
             let stillActive: Bool
             let activeStrength: Double

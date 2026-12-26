@@ -120,6 +120,19 @@ jobs:
       - name: Generate Xcode project
         run: ./scripts/watch-xcodegen.sh
 
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild \
+            -project watch/Tiltroom.xcodeproj \
+            -scheme TiltroomContainer \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Run iOS unit tests
+        run: ./scripts/ios-ci-test.sh
+
       - name: Build for watchOS Simulator
         run: |
           xcodebuild \
