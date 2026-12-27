@@ -286,6 +286,7 @@ public struct iOSGameView: View {
                 game.reset()
                 sensor.recalibrate()
                 Haptics.lockDirection()
+                SoundEffects.play(.undo)
             } label: {
                 Image(systemName: "arrow.counterclockwise")
                     .font(.system(size: 18, weight: .semibold))

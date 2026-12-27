@@ -68,7 +68,13 @@ final class SettingsStoreTests: XCTestCase {
                 XCTAssertLessThanOrEqual(sample, 1.0, "Sample above 1 for \(cue)")
                 peak = max(peak, abs(sample))
             }
-            XCTAssertGreaterThan(peak, 0.01, "Expected audible signal for \(cue)")
+            XCTAssertGreaterThan(peak, 0.15, "Expected clearly audible signal for \(cue)")
         }
+    }
+
+    @MainActor
+    func testSoundEffectsUsesPlaybackSessionWithMixWithOthers() {
+        XCTAssertEqual(SoundEffects.preferredSessionCategory, .playback)
+        XCTAssertTrue(SoundEffects.preferredSessionOptions.contains(.mixWithOthers))
     }
 }
