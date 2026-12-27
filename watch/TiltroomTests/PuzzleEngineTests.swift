@@ -109,6 +109,7 @@ final class PuzzleEngineTests: XCTestCase {
         XCTAssertNil(smallUp.direction)
     }
 
+    #if os(watchOS)
     func testScreenWakePolicyShortDimPreservesBaselineAndGuardsWakeTap() {
         var policy = ScreenWakePolicy(shortDimThreshold: 5.0, wakeTapGuardDuration: 0.25)
         let t0 = Date(timeIntervalSince1970: 1_000)
@@ -155,6 +156,7 @@ final class PuzzleEngineTests: XCTestCase {
         XCTAssertFalse(policy.shouldShowKeepAwakeNudge(now: t0.addingTimeInterval(40.0)))
         XCTAssertFalse(policy.markResumed(now: t0.addingTimeInterval(35.0)))
     }
+    #endif
 
     @MainActor
     func testGameControllerManualAdvanceAndTitleAnnouncement() async throws {

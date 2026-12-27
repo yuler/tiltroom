@@ -66,7 +66,7 @@ public struct SettingsView: View {
             }
             Button("取消", role: .cancel) {}
         } message: {
-            Text("将清除所有关卡记录并回到第 1 关")
+            Text("将清除所有同步设备的关卡记录并回到第 1 关")
         }
     }
 }

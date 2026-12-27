@@ -314,7 +314,7 @@ function main() {
     "",
   ];
   writeFileSync(
-    resolve(ROOT, "watch/Tiltroom/Engine/LevelCatalog.generated.swift"),
+    resolve(ROOT, "watch/Shared/Engine/LevelCatalog.generated.swift"),
     swiftLines.join("\n"),
   );
 

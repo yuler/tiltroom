@@ -1,63 +1,62 @@
 import SwiftUI
+import UIKit
 
-public struct GameView: View {
-    private struct KeepAwakeTaskKey: Equatable {
-        let enabled: Bool
-        let token: Int
-    }
-
+public struct iOSGameView: View {
     @StateObject private var game = GameController()
     @StateObject private var sensor = TiltShutterSensor()
     @StateObject private var settingsController = SettingsController()
+    @StateObject private var syncCoordinator = SyncCoordinator()
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var showingLevels = false
     @State private var showingSettings = false
     @State private var showingSplash = true
-    @State private var wakePolicy = ScreenWakePolicy()
-    @State private var showingKeepAwakeNudge = false
-    @State private var touchActivityToken = 0
 
     private let gold = Color(red: 0.906, green: 0.761, blue: 0.478)
     private let bg = Color(red: 0.078, green: 0.067, blue: 0.055)
+    private let darkInk = Color(red: 0.10, green: 0.08, blue: 0.05)
 
     public init() {}
 
+    private var isPad: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad
+    }
+
+    private var isTiltActive: Bool {
+        settingsController.settings.tiltEnabled && sensor.isAvailable
+    }
+
     private var shouldShowOnboarding: Bool {
         !showingSplash
-            && !isLuminanceReduced
             && !game.hasCompletedOnboarding
             && game.levelIndex == 0
             && game.mode == .playing
             && game.moveCount == 0
     }
 
-    private var shouldMonitorKeepAwake: Bool {
-        settingsController.settings.holdToFillEnabled
-            && sensor.isAvailable
-            && game.mode == .playing
-            && !showingSplash
-            && !showingLevels
-            && !showingSettings
-            && !isLuminanceReduced
-    }
-
     public var body: some View {
         ZStack {
-            NavigationStack {
-                VStack(spacing: 0) {
-                    boardArea
+            bg.ignoresSafeArea()
+
+            GeometryReader { geo in
+                let isRegularWidth = horizontalSizeClass == .regular || geo.size.width >= 600
+                let horizontalPad: CGFloat = isRegularWidth ? 32 : 16
+                let maxContentWidth: CGFloat = isRegularWidth ? 600 : geo.size.width
+
+                VStack(spacing: isRegularWidth ? 18 : 12) {
+                    topBar
+                        .frame(maxWidth: maxContentWidth)
+
+                    boardArea(maxBoardSide: min(geo.size.width - horizontalPad * 2, isRegularWidth ? 560 : 460))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+
                     footerBar
+                        .frame(maxWidth: maxContentWidth)
                 }
+                .padding(.horizontal, horizontalPad)
+                .padding(.vertical, isRegularWidth ? 20 : 12)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(bg.ignoresSafeArea())
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        topBarControls
-                    }
-                }
             }
 
             if showingSplash {
@@ -69,6 +68,11 @@ public struct GameView: View {
                 .zIndex(1)
             }
         }
+        .focusable()
+        .focusEffectDisabled()
+        .onKeyPress { keyPress in
+            handleKeyPress(keyPress)
+        }
         .sheet(isPresented: $showingLevels) {
             LevelPickerView(
                 levels: game.levels,
@@ -77,40 +81,46 @@ public struct GameView: View {
                 bestMovesByLevelId: game.progress.bestMovesByLevelId,
                 onSelect: { idx in
                     showingLevels = false
-                    recordTouchActivity()
                     game.selectLevel(index: idx, announceTitle: true)
                     sensor.recalibrate()
+                },
+                onClose: {
+                    showingLevels = false
                 }
             )
+            .preferredColorScheme(.dark)
         }
         .sheet(isPresented: $showingSettings) {
             NavigationStack {
-                SettingsView(
+                iOSSettingsView(
                     settingsController: settingsController,
+                    syncCoordinator: syncCoordinator,
                     onRecalibrate: {
                         showingSettings = false
-                        recordTouchActivity()
                         sensor.recalibrate()
                         Haptics.recalibrated()
                         game.showHint(String(localized: "已归零"))
                     },
                     onReplayGuide: {
                         showingSettings = false
-                        recordTouchActivity()
                         game.restartOnboarding()
                         sensor.recalibrate()
                     },
                     onResetProgress: {
                         showingSettings = false
-                        recordTouchActivity()
                         game.resetAllProgress()
                         sensor.recalibrate()
                         game.showHint(String(localized: "进度已重置"))
+                    },
+                    onClose: {
+                        showingSettings = false
                     }
                 )
             }
+            .preferredColorScheme(.dark)
         }
         .onAppear {
+            syncCoordinator.bind(game: game, settingsController: settingsController)
             applySettings(settingsController.settings)
             sensor.onDirectionLocked = { _ in
                 if game.mode == .playing && !game.isAnimating {
@@ -119,7 +129,6 @@ public struct GameView: View {
                 }
             }
             sensor.onChargeTriggered = { dir in
-                guard !wakePolicy.isWakeTapGuarded() else { return }
                 Haptics.chargeTriggered()
                 game.commit(dir)
             }
@@ -130,11 +139,9 @@ public struct GameView: View {
         }
         .onChange(of: settingsController.settings) { _, newSettings in
             applySettings(newSettings)
-        }
-        .onChange(of: scenePhase) { _, _ in
             syncSensorState()
         }
-        .onChange(of: isLuminanceReduced) { _, _ in
+        .onChange(of: scenePhase) { _, _ in
             syncSensorState()
         }
         .onChange(of: game.mode) { _, _ in
@@ -143,99 +150,91 @@ public struct GameView: View {
         .onChange(of: game.isAnimating) { _, _ in
             syncChargingAllowed()
         }
-        .onChange(of: showingLevels) { _, isPresented in
-            if !isPresented {
-                recordTouchActivity()
-            }
+        .onChange(of: showingLevels) { _, _ in
             syncChargingAllowed()
         }
-        .onChange(of: showingSettings) { _, isPresented in
-            if !isPresented {
-                recordTouchActivity()
-            }
+        .onChange(of: showingSettings) { _, _ in
             syncChargingAllowed()
         }
         .onChange(of: showingSplash) { _, _ in
             syncChargingAllowed()
         }
-        .task(id: KeepAwakeTaskKey(enabled: shouldMonitorKeepAwake, token: touchActivityToken)) {
-            guard shouldMonitorKeepAwake else {
-                showingKeepAwakeNudge = false
-                return
-            }
-            showingKeepAwakeNudge = false
-            let delay = UInt64(max(0, wakePolicy.keepAwakeNudgeThreshold) * 1_000_000_000)
-            try? await Task.sleep(nanoseconds: delay)
-            guard !Task.isCancelled, shouldMonitorKeepAwake else { return }
-            if wakePolicy.shouldShowKeepAwakeNudge() {
-                showingKeepAwakeNudge = true
-            }
-        }
         .onChange(of: game.moveCount) { _, newCount in
             if newCount > 0 && !game.hasCompletedOnboarding {
                 game.completeOnboarding()
-                game.showHint(String(localized: "上手了! 也可滑动棋盘"))
+                let hint = isTiltActive
+                    ? String(localized: "上手了! 也可滑动棋盘")
+                    : String(localized: "上手了!")
+                game.showHint(hint)
             }
         }
     }
 
-    private var topBarControls: some View {
-        HStack(spacing: 4) {
+    private var topBar: some View {
+        HStack(spacing: 12) {
             Button {
-                recordTouchActivity()
                 showingSettings = true
             } label: {
                 Image(systemName: "gearshape.fill")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.9))
-                    .frame(width: 30, height: 30)
-                    .background(Color.white.opacity(0.14), in: Circle())
+                    .frame(width: 44, height: 44)
+                    .background(Color.white.opacity(0.12), in: Circle())
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("设置")
 
+            Spacer(minLength: 8)
+
             Button {
-                recordTouchActivity()
                 showingLevels = true
             } label: {
-                HStack(spacing: 3) {
-                    Text("\(game.currentSpec.id)")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundStyle(gold)
+                HStack(spacing: 8) {
+                    Text("\(game.currentSpec.id) · \(game.currentSpec.localizedName)")
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.92))
+                        .lineLimit(1)
 
                     Text("·")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(.white.opacity(0.4))
 
                     Text("\(game.moveCount)/\(game.currentSpec.par)")
-                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .font(.system(size: 14, weight: .semibold, design: .monospaced))
                         .foregroundStyle(game.moveCount <= game.currentSpec.par ? gold : .secondary)
+
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.55))
                 }
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .fixedSize(horizontal: true, vertical: false)
-                .padding(.horizontal, 8)
-                .frame(height: 30)
-                .background(Color.white.opacity(0.12), in: Capsule())
+                .padding(.horizontal, 16)
+                .frame(height: 44)
+                .background(Color.white.opacity(0.10), in: Capsule())
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("关卡")
+
+            Spacer(minLength: 8)
+
+            // Visual balance placeholder matching the Settings button width
+            Color.clear
+                .frame(width: 44, height: 44)
+                .accessibilityHidden(true)
         }
-        .opacity(isLuminanceReduced ? 0.5 : 1.0)
     }
 
-    private var boardArea: some View {
+    private func boardArea(maxBoardSide: CGFloat) -> some View {
         ZStack {
             BoardCanvasView(
                 level: game.parsedLevel,
                 frame: game.renderFrame,
-                lockedDirection: sensor.lockedDirection,
-                tiltIntensity: sensor.tiltIntensity,
-                chargeProgress: sensor.chargeProgress,
-                isDimmed: isLuminanceReduced
+                lockedDirection: isTiltActive ? sensor.lockedDirection : nil,
+                tiltIntensity: isTiltActive ? sensor.tiltIntensity : 0,
+                chargeProgress: isTiltActive ? sensor.chargeProgress : 0,
+                isDimmed: false
             )
+            .frame(maxWidth: maxBoardSide, maxHeight: maxBoardSide)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
@@ -245,137 +244,107 @@ public struct GameView: View {
             )
 
             if shouldShowOnboarding {
-                OnboardingOverlayView(
-                    lockedDirection: sensor.lockedDirection,
-                    sensorAvailable: sensor.isAvailable
+                iOSOnboardingOverlayView(
+                    lockedDirection: isTiltActive ? sensor.lockedDirection : nil,
+                    tiltActive: isTiltActive,
+                    isPad: isPad
                 )
             }
 
-            if let banner = game.statusBanner, !isLuminanceReduced {
+            if let banner = game.statusBanner {
                 Text(banner)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Color(red: 0.10, green: 0.08, blue: 0.05))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(gold.opacity(0.94), in: Capsule())
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(darkInk)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(gold.opacity(0.95), in: Capsule())
+                    .shadow(color: .black.opacity(0.35), radius: 8, y: 4)
                     .allowsHitTesting(false)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .ignoresSafeArea(edges: .horizontal)
     }
 
     private var footerBar: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 12) {
             Button {
-                recordTouchActivity()
                 game.undo()
             } label: {
                 Image(systemName: "arrow.uturn.backward")
-                    .font(.system(size: 14, weight: .semibold))
-                    .frame(width: 30, height: 30)
+                    .font(.system(size: 18, weight: .semibold))
+                    .frame(width: 50, height: 50)
                     .background(Color.white.opacity(game.canUndo ? 0.14 : 0.05), in: Circle())
                     .foregroundStyle(game.canUndo ? .white : .white.opacity(0.3))
-                    .padding(.leading, 6)
-                    .padding(.trailing, 2.5)
-                    .padding(.top, 2)
-                    .padding(.bottom, 2)
-                    .contentShape(Rectangle())
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .disabled(!game.canUndo)
             .accessibilityLabel("撤回")
 
-            primaryShutterButton
-                .padding(.horizontal, 2.5)
-                .padding(.top, 2)
-                .padding(.bottom, 2)
+            primaryActionButton
 
             Button {
-                recordTouchActivity()
                 game.reset()
                 sensor.recalibrate()
                 Haptics.lockDirection()
             } label: {
                 Image(systemName: "arrow.counterclockwise")
-                    .font(.system(size: 14, weight: .semibold))
-                    .frame(width: 30, height: 30)
+                    .font(.system(size: 18, weight: .semibold))
+                    .frame(width: 50, height: 50)
                     .background(Color.white.opacity(0.14), in: Circle())
                     .foregroundStyle(.white)
-                    .padding(.leading, 2.5)
-                    .padding(.trailing, 6)
-                    .padding(.top, 2)
-                    .padding(.bottom, 2)
-                    .contentShape(Rectangle())
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("重置")
         }
-        .opacity(isLuminanceReduced ? 0.45 : 1.0)
     }
 
     @ViewBuilder
-    private var primaryShutterButton: some View {
+    private var primaryActionButton: some View {
         if game.mode == .won {
             Button {
                 advanceAfterWin()
             } label: {
                 Text(game.hasNextLevel ? String(localized: "下一关") : String(localized: "再玩一遍"))
-                    .font(.system(size: 12, weight: .bold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .padding(.horizontal, 6)
-                    .frame(maxWidth: .infinity, minHeight: 30)
+                    .font(.system(size: 16, weight: .bold))
+                    .frame(maxWidth: .infinity, minHeight: 50)
                     .background(gold, in: Capsule())
-                    .foregroundStyle(Color(red: 0.10, green: 0.08, blue: 0.05))
+                    .foregroundStyle(darkInk)
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .tiltroomPrimaryHandGesture()
         } else if game.mode == .dead {
             Button {
-                recordTouchActivity()
                 game.undo()
             } label: {
                 Text("退一步")
-                    .font(.system(size: 12, weight: .bold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .padding(.horizontal, 6)
-                    .frame(maxWidth: .infinity, minHeight: 30)
+                    .font(.system(size: 16, weight: .bold))
+                    .frame(maxWidth: .infinity, minHeight: 50)
                     .background(gold, in: Capsule())
-                    .foregroundStyle(Color(red: 0.10, green: 0.08, blue: 0.05))
+                    .foregroundStyle(darkInk)
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .tiltroomPrimaryHandGesture()
-        } else if let dir = sensor.lockedDirection, game.mode == .playing {
+        } else if isTiltActive, let dir = sensor.lockedDirection, game.mode == .playing {
             let progress = sensor.isHoldToFillEnabled
                 ? min(1, max(0, sensor.chargeProgress))
                 : 1.0
             let title = "\(dir.arrowSymbol) \(String(localized: "落下"))"
             Button {
-                recordTouchActivity()
                 fireShutter()
             } label: {
                 ZStack {
                     Text(title)
-                        .font(.system(size: 12, weight: .bold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .padding(.horizontal, 6)
-                        .frame(maxWidth: .infinity, minHeight: 30)
+                        .font(.system(size: 16, weight: .bold))
+                        .frame(maxWidth: .infinity, minHeight: 50)
                         .background(gold.opacity(0.24))
                         .foregroundStyle(Color(red: 0.98, green: 0.92, blue: 0.78))
 
                     Text(title)
-                        .font(.system(size: 12, weight: .bold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .padding(.horizontal, 6)
-                        .frame(maxWidth: .infinity, minHeight: 30)
+                        .font(.system(size: 16, weight: .bold))
+                        .frame(maxWidth: .infinity, minHeight: 50)
                         .background(gold)
-                        .foregroundStyle(Color(red: 0.10, green: 0.08, blue: 0.05))
+                        .foregroundStyle(darkInk)
                         .mask(alignment: .leading) {
                             GeometryReader { geo in
                                 Rectangle()
@@ -391,56 +360,35 @@ public struct GameView: View {
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .tiltroomPrimaryHandGesture()
-        } else if showingKeepAwakeNudge {
+        } else if isTiltActive {
             Button {
-                recordTouchActivity()
-                Haptics.lockDirection()
-            } label: {
-                Text("点一下防息屏")
-                    .font(.system(size: 11, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .padding(.horizontal, 6)
-                    .frame(maxWidth: .infinity, minHeight: 30)
-                    .background(gold.opacity(0.18), in: Capsule())
-                    .overlay(
-                        Capsule()
-                            .stroke(gold.opacity(0.55), lineWidth: 1)
-                    )
-                    .foregroundStyle(gold)
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-        } else {
-            Button {
-                recordTouchActivity()
                 sensor.recalibrate()
                 Haptics.recalibrated()
                 game.showHint(String(localized: "已归零"))
             } label: {
-                Text(sensor.isAvailable ? String(localized: "倾腕/滑动") : String(localized: "滑动棋盘"))
-                    .font(.system(size: 11, weight: .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .padding(.horizontal, 6)
-                    .frame(maxWidth: .infinity, minHeight: 30)
+                Text("倾斜/滑动")
+                    .font(.system(size: 15, weight: .medium))
+                    .frame(maxWidth: .infinity, minHeight: 50)
                     .background(Color.white.opacity(0.08), in: Capsule())
-                    .foregroundStyle(.white.opacity(0.72))
+                    .foregroundStyle(.white.opacity(0.75))
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
+        } else {
+            Text(isPad ? String(localized: "滑动或按方向键") : String(localized: "滑动棋盘"))
+                .font(.system(size: 15, weight: .medium))
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background(Color.white.opacity(0.06), in: Capsule())
+                .foregroundStyle(.white.opacity(0.55))
         }
     }
 
     private func handleBoardGesture(translation: CGSize) {
-        recordTouchActivity()
-
         let dx = translation.width
         let dy = translation.height
         let distance = hypot(dx, dy)
 
-        if distance >= 24 {
+        if distance >= 28 {
             guard game.mode == .playing else { return }
             let dir: Direction
             if abs(dx) >= abs(dy) {
@@ -450,10 +398,6 @@ public struct GameView: View {
             }
             sensor.markShutterFired()
             game.commit(dir)
-            return
-        }
-
-        if wakePolicy.isWakeTapGuarded() {
             return
         }
 
@@ -467,37 +411,84 @@ public struct GameView: View {
             return
         }
 
-        fireShutter()
+        if isTiltActive {
+            fireShutter()
+        }
+    }
+
+    private func handleKeyPress(_ press: KeyPress) -> KeyPress.Result {
+        guard !showingLevels, !showingSettings, !showingSplash else { return .ignored }
+
+        switch press.key {
+        case .upArrow:
+            commitKeyboardDirection(.up)
+            return .handled
+        case .downArrow:
+            commitKeyboardDirection(.down)
+            return .handled
+        case .leftArrow:
+            commitKeyboardDirection(.left)
+            return .handled
+        case .rightArrow:
+            commitKeyboardDirection(.right)
+            return .handled
+        case .return, .space:
+            if game.mode == .won {
+                advanceAfterWin()
+            } else if game.mode == .dead {
+                game.undo()
+            } else if isTiltActive {
+                fireShutter()
+            }
+            return .handled
+        default:
+            switch press.characters.lowercased() {
+            case "w":
+                commitKeyboardDirection(.up)
+                return .handled
+            case "s":
+                commitKeyboardDirection(.down)
+                return .handled
+            case "a":
+                commitKeyboardDirection(.left)
+                return .handled
+            case "d":
+                commitKeyboardDirection(.right)
+                return .handled
+            case "z":
+                if game.canUndo {
+                    game.undo()
+                }
+                return .handled
+            case "r":
+                game.reset()
+                sensor.recalibrate()
+                return .handled
+            default:
+                return .ignored
+            }
+        }
+    }
+
+    private func commitKeyboardDirection(_ direction: Direction) {
+        guard game.mode == .playing else { return }
+        sensor.markShutterFired()
+        game.commit(direction)
     }
 
     private func advanceAfterWin() {
-        if wakePolicy.isWakeTapGuarded() {
-            return
-        }
-        recordTouchActivity()
         game.advanceToNextLevel()
         sensor.recalibrate()
     }
 
-    private func recordTouchActivity() {
-        wakePolicy.markTouchActivity()
-        touchActivityToken &+= 1
-        if showingKeepAwakeNudge {
-            showingKeepAwakeNudge = false
-        }
-    }
-
     private func fireShutter() {
-        if wakePolicy.isWakeTapGuarded() {
-            return
-        }
         if let dir = sensor.directionForShutter() {
             sensor.markShutterFired()
             game.commit(dir)
         } else {
             Haptics.noOp()
             SoundEffects.play(.blocked)
-            game.showHint(sensor.isAvailable ? String(localized: "先倾腕瞄准") : String(localized: "请滑动棋盘"))
+            game.showHint(String(localized: "先倾斜瞄准"))
         }
     }
 
@@ -510,37 +501,19 @@ public struct GameView: View {
 
     private func syncSensorState() {
         syncChargingAllowed()
-        if scenePhase == .active && !isLuminanceReduced && !showingSplash {
-            let shouldRecalibrate = wakePolicy.markResumed()
-            touchActivityToken &+= 1
-            showingKeepAwakeNudge = false
-            sensor.start(recalibrate: shouldRecalibrate)
+        if scenePhase == .active && !showingSplash && settingsController.settings.tiltEnabled {
+            sensor.start(recalibrate: true)
         } else {
-            if !showingSplash {
-                wakePolicy.markPaused(isBackground: scenePhase == .background)
-            }
-            showingKeepAwakeNudge = false
             sensor.stop()
         }
     }
 
     private func syncChargingAllowed() {
-        sensor.isChargingAllowed = game.mode == .playing
+        sensor.isChargingAllowed = settingsController.settings.tiltEnabled
+            && game.mode == .playing
             && !game.isAnimating
             && !showingLevels
             && !showingSettings
             && !showingSplash
-            && !isLuminanceReduced
-    }
-}
-
-private extension View {
-    @ViewBuilder
-    func tiltroomPrimaryHandGesture() -> some View {
-        if #available(watchOS 11.0, *) {
-            self.handGestureShortcut(.primaryAction)
-        } else {
-            self
-        }
     }
 }

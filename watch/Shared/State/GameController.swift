@@ -15,6 +15,8 @@ public final class GameController: ObservableObject {
     @Published public private(set) var progress: LevelProgress
     @Published public private(set) var statusBanner: String?
 
+    public var onLocalProgressChanged: ((LevelProgress) -> Void)?
+
     private var history: [BoardState] = []
     private let store: ProgressStore
     private var animationTask: Task<Void, Never>?
@@ -60,7 +62,9 @@ public final class GameController: ObservableObject {
         self.progress = LevelProgress(
             currentLevelIndex: safeIndex,
             bestMovesByLevelId: loaded.bestMovesByLevelId,
-            hasCompletedOnboarding: loaded.hasCompletedOnboarding
+            hasCompletedOnboarding: loaded.hasCompletedOnboarding,
+            resetEpoch: loaded.resetEpoch,
+            currentLevelUpdatedAt: loaded.currentLevelUpdatedAt
         )
         self.levelIndex = safeIndex
         self.parsedLevel = parsed.level
@@ -75,25 +79,11 @@ public final class GameController: ObservableObject {
 
     public func selectLevel(index: Int, announceTitle: Bool = false) {
         guard isLevelUnlocked(index: index) else { return }
-        cancelTasks()
-        levelIndex = index
-        let parsed = PuzzleEngine.parse(grid: levels[index].grid)
-        parsedLevel = parsed.level
-        state = parsed.initialState
-        renderFrame = MoveFrame(
-            marble: parsed.initialState.marble,
-            hasKey: parsed.initialState.hasKey,
-            crates: parsed.initialState.crates,
-            marbleFell: false
-        )
-        history = []
-        moveCount = 0
-        mode = .playing
-        isAnimating = false
-        statusBanner = nil
+        loadLevelBoard(index: index)
 
         progress.currentLevelIndex = index
-        store.save(progress)
+        progress.currentLevelUpdatedAt = Date().timeIntervalSince1970
+        persistLocalProgress()
 
         if announceTitle && !(index == 0 && !progress.hasCompletedOnboarding) {
             let spec = levels[index]
@@ -107,7 +97,8 @@ public final class GameController: ObservableObject {
     }
 
     public func reset() {
-        selectLevel(index: levelIndex)
+        guard isLevelUnlocked(index: levelIndex) else { return }
+        loadLevelBoard(index: levelIndex)
     }
 
     public func undo() {
@@ -204,8 +195,41 @@ public final class GameController: ObservableObject {
     public func resetAllProgress() {
         progress.bestMovesByLevelId = [:]
         progress.currentLevelIndex = 0
+        progress.resetEpoch += 1
+        progress.currentLevelUpdatedAt = Date().timeIntervalSince1970
+        loadLevelBoard(index: 0)
+        persistLocalProgress()
+    }
+
+    public func applySyncedProgress(_ merged: LevelProgress) {
+        let didReset = merged.resetEpoch > progress.resetEpoch
+        let didChangeLevel = merged.currentLevelIndex != levelIndex
+        progress = merged
         store.save(progress)
-        selectLevel(index: 0)
+
+        if didReset || didChangeLevel {
+            let safeIndex = min(max(0, merged.currentLevelIndex), highestUnlockedIndex)
+            loadLevelBoard(index: safeIndex)
+        }
+    }
+
+    private func loadLevelBoard(index: Int) {
+        cancelTasks()
+        levelIndex = index
+        let parsed = PuzzleEngine.parse(grid: levels[index].grid)
+        parsedLevel = parsed.level
+        state = parsed.initialState
+        renderFrame = MoveFrame(
+            marble: parsed.initialState.marble,
+            hasKey: parsed.initialState.hasKey,
+            crates: parsed.initialState.crates,
+            marbleFell: false
+        )
+        history = []
+        moveCount = 0
+        mode = .playing
+        isAnimating = false
+        statusBanner = nil
     }
 
     private func recordClear(moves: Int) {
@@ -215,7 +239,12 @@ public final class GameController: ObservableObject {
         } else {
             progress.bestMovesByLevelId[id] = moves
         }
+        persistLocalProgress()
+    }
+
+    private func persistLocalProgress() {
         store.save(progress)
+        onLocalProgressChanged?(progress)
     }
 
     private func flashBanner(_ text: String, durationNanoseconds: UInt64 = 900_000_000) {

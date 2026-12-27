@@ -1,6 +1,10 @@
 import CoreMotion
 import Foundation
+#if os(watchOS)
 import WatchKit
+#elseif os(iOS)
+import UIKit
+#endif
 
 @MainActor
 public final class TiltShutterSensor: ObservableObject {
@@ -38,6 +42,7 @@ public final class TiltShutterSensor: ObservableObject {
     private var lastSampleTimestamp: Date?
     private var lastLockedDirection: Direction?
     private var lastLockedAt: Date = .distantPast
+    private var lastOrientation: ScreenTiltOrientation = .portrait
     private let latchWindow: TimeInterval = 0.24
     private var isRunning = false
 
@@ -62,6 +67,7 @@ public final class TiltShutterSensor: ObservableObject {
         guard !isRunning else { return }
         isRunning = true
         lastSampleTimestamp = nil
+        lastOrientation = currentOrientation()
 
         motionManager.deviceMotionUpdateInterval = 1.0 / 50.0
         motionManager.startDeviceMotionUpdates(to: motionQueue) { [weak self] motion, _ in
@@ -102,7 +108,7 @@ public final class TiltShutterSensor: ObservableObject {
     }
 
     /// Returns the live locked direction, or a recently latched direction within `latchWindow`
-    /// to absorb micro-jitter from tapping or pinching the watch.
+    /// to absorb micro-jitter from tapping or pinching the device.
     public func directionForShutter(now: Date = Date()) -> Direction? {
         if let lockedDirection {
             return lockedDirection
@@ -113,6 +119,29 @@ public final class TiltShutterSensor: ObservableObject {
         return nil
     }
 
+    private func currentOrientation() -> ScreenTiltOrientation {
+        #if os(watchOS)
+        return WKInterfaceDevice.current().crownOrientation == .left ? .portraitUpsideDown : .portrait
+        #elseif os(iOS)
+        let scenes = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+        let activeScene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first
+        let interfaceOrientation = activeScene?.effectiveGeometry.interfaceOrientation ?? .portrait
+        switch interfaceOrientation {
+        case .portraitUpsideDown:
+            return .portraitUpsideDown
+        case .landscapeLeft:
+            return .landscapeLeft
+        case .landscapeRight:
+            return .landscapeRight
+        default:
+            return .portrait
+        }
+        #else
+        return .portrait
+        #endif
+    }
+
     private func processGravity(gx: Double, gy: Double) {
         guard isRunning else { return }
         let now = Date()
@@ -120,9 +149,18 @@ public final class TiltShutterSensor: ObservableObject {
         let dt = min(0.1, max(0, rawDt))
         lastSampleTimestamp = now
 
-        let crownOnLeft = WKInterfaceDevice.current().crownOrientation == .left
+        let orientation = currentOrientation()
+        if orientation != lastOrientation {
+            lastOrientation = orientation
+            mapper.resetBaseline()
+            lockedDirection = nil
+            tiltIntensity = 0
+            chargeTracker.reset()
+            chargeProgress = 0
+        }
+
         let previous = lockedDirection
-        let sample = mapper.update(gx: gx, gy: gy, crownOnLeft: crownOnLeft)
+        let sample = mapper.update(gx: gx, gy: gy, orientation: orientation)
         lockedDirection = sample.direction
         tiltIntensity = sample.intensity
         if let dir = sample.direction {
