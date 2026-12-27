@@ -180,8 +180,8 @@ jobs:
             printf '%s\n' "$output" | sed -n 's/^uuid=//p'
           }
 
-          CONTAINER_OUT="$(./scripts/ensure-appstore-profile.sh cc.yuler.tiltroom "Tiltroom App Store" "Tiltroom")"
-          WATCH_OUT="$(./scripts/ensure-appstore-profile.sh cc.yuler.tiltroom.watchkitapp "Tiltroom Watch App Store" "Tiltroom Watch")"
+          CONTAINER_OUT="$(./scripts/ensure-appstore-profile.sh cc.yuler.tiltroom "Tiltroom App Store" "Tiltroom" watch/iOS/Tiltroom.entitlements)"
+          WATCH_OUT="$(./scripts/ensure-appstore-profile.sh cc.yuler.tiltroom.watchkitapp "Tiltroom Watch App Store" "Tiltroom Watch" watch/Watch/TiltroomWatch.entitlements)"
           CONTAINER_UUID="$(profile_uuid "$CONTAINER_OUT")"
           WATCH_UUID="$(profile_uuid "$WATCH_OUT")"
           if [ -z "$CONTAINER_UUID" ] || [ -z "$WATCH_UUID" ]; then
