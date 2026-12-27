@@ -33,7 +33,35 @@ def flag(name):
 
 if args[:2] == ["bundle-ids", "list"]:
     print(json.dumps({"data": state["bundleIds"]}))
+elif args[:3] == ["bundle-ids", "capabilities", "list"]:
+    caps = state.get("capabilities", [])
+    print(json.dumps({"data": caps}))
+elif args[:3] == ["bundle-ids", "capabilities", "add"]:
+    cap = flag("--capability")
+    settings = json.loads(flag("--settings")) if "--settings" in args else []
+    if cap == "ICLOUD":
+        has_version = any(
+            s.get("key") == "ICLOUD_VERSION"
+            and any(o.get("key") == "XCODE_6" and o.get("enabled") is True for o in s.get("options", []))
+            for s in settings
+        )
+        if not has_version:
+            sys.stderr.write("cannot have the CloudkitVersion 'null'\\n")
+            sys.exit(5)
+    caps = state.setdefault("capabilities", [])
+    if not any(c.get("attributes", {}).get("capabilityType") == cap for c in caps):
+        caps.append({"id": f"{flag('--bundle')}_{cap}", "attributes": {"capabilityType": cap, "settings": settings}})
+        if state.get("invalidateOnCapabilityAdd"):
+            for p in state["profiles"]:
+                if p["bundleId"] == flag("--bundle"):
+                    p["profileState"] = "INVALID"
+        save()
+    print(json.dumps({"data": {"id": f"{flag('--bundle')}_{cap}"}}))
 elif args[:3] == ["bundle-ids", "capabilities", "reconcile"]:
+    caps = state.get("capabilities", [])
+    if not any(c.get("attributes", {}).get("capabilityType") == "ICLOUD" for c in caps):
+        sys.stderr.write("Error: bundle-ids capabilities reconcile: The identifier cannot have the CloudkitVersion 'null'.\\n")
+        sys.exit(5)
     if state.get("invalidateOnReconcile"):
         for p in state["profiles"]:
             if p["bundleId"] == flag("--bundle"):
@@ -143,6 +171,7 @@ function baseState(profiles, overrides = {}) {
     bundleIds: [
       { id: "BID_1", attributes: { identifier: "cc.yuler.tiltroom", name: "Tiltroom" } },
     ],
+    capabilities: [],
     certificates: [
       { id: "CERT_1", attributes: { serialNumber: "2B5A87D39999" } },
     ],
@@ -151,7 +180,7 @@ function baseState(profiles, overrides = {}) {
   };
 }
 
-test("reconciles capabilities, deletes invalidated profile, and recreates it", () => {
+test("enables ICLOUD with XCODE_6 when missing, deletes invalidated profile, and recreates it", () => {
   const state = baseState(
     [
       {
@@ -164,56 +193,74 @@ test("reconciles capabilities, deletes invalidated profile, and recreates it", (
         entitlements: { "application-identifier": "TEAM.cc.yuler.tiltroom" },
       },
     ],
-    { invalidateOnReconcile: true },
+    { invalidateOnCapabilityAdd: true },
   );
 
   const { stdout, calls } = runEnsure(state);
   assert.match(stdout, /^uuid=NEW-UUID-1234$/m);
   assert.match(stdout, /^name=Tiltroom App Store 2B5A87D3$/m);
-  assert.ok(calls.some((c) => c.startsWith("bundle-ids capabilities reconcile apply --bundle BID_1")));
+  const addIdx = calls.findIndex((c) =>
+    c.startsWith("bundle-ids capabilities add --bundle BID_1 --capability ICLOUD"),
+  );
+  const reconcileIdx = calls.findIndex((c) =>
+    c.startsWith("bundle-ids capabilities reconcile apply --bundle BID_1"),
+  );
+  assert.ok(addIdx >= 0, "expected ICLOUD capability to be added");
+  assert.ok(reconcileIdx > addIdx, "expected reconcile to run after ICLOUD add");
   assert.ok(calls.includes("profiles delete --id PROF_OLD --confirm"));
   assert.ok(calls.some((c) => c.startsWith("profiles create --name Tiltroom App Store 2B5A87D3")));
 });
 
-test("deletes active profile missing required entitlements and recreates it", () => {
-  const state = baseState([
+test("skips ICLOUD add when already enabled and reuses active profile with required entitlements", () => {
+  const state = baseState(
+    [
+      {
+        id: "PROF_OK",
+        uuid: "OK-UUID-5678",
+        name: "Tiltroom App Store 2B5A87D3",
+        profileState: "ACTIVE",
+        bundleId: "BID_1",
+        certificateId: "CERT_1",
+        entitlements: {
+          "application-identifier": "TEAM.cc.yuler.tiltroom",
+          "com.apple.developer.ubiquity-kvstore-identifier": "TEAM.*",
+        },
+      },
+    ],
     {
-      id: "PROF_STALE",
-      uuid: "STALE-UUID",
-      name: "Tiltroom App Store 2B5A87D3",
-      profileState: "ACTIVE",
-      bundleId: "BID_1",
-      certificateId: "CERT_1",
-      entitlements: { "application-identifier": "TEAM.cc.yuler.tiltroom" },
+      capabilities: [{ id: "BID_1_ICLOUD", attributes: { capabilityType: "ICLOUD" } }],
     },
-  ]);
+  );
+
+  const { stdout, calls } = runEnsure(state);
+  assert.match(stdout, /^uuid=OK-UUID-5678$/m);
+  assert.ok(!calls.some((c) => c.startsWith("bundle-ids capabilities add")));
+  assert.ok(!calls.some((c) => c.startsWith("profiles delete")));
+  assert.ok(!calls.some((c) => c.startsWith("profiles create")));
+});
+
+test("deletes active profile missing required entitlements and recreates it", () => {
+  const state = baseState(
+    [
+      {
+        id: "PROF_STALE",
+        uuid: "STALE-UUID",
+        name: "Tiltroom App Store 2B5A87D3",
+        profileState: "ACTIVE",
+        bundleId: "BID_1",
+        certificateId: "CERT_1",
+        entitlements: { "application-identifier": "TEAM.cc.yuler.tiltroom" },
+      },
+    ],
+    {
+      capabilities: [{ id: "BID_1_ICLOUD", attributes: { capabilityType: "ICLOUD" } }],
+    },
+  );
 
   const { stdout, calls } = runEnsure(state);
   assert.match(stdout, /^uuid=NEW-UUID-1234$/m);
   assert.ok(calls.includes("profiles delete --id PROF_STALE --confirm"));
   assert.ok(calls.some((c) => c.startsWith("profiles create --name Tiltroom App Store 2B5A87D3")));
-});
-
-test("reuses active profile when all required entitlements are already present", () => {
-  const state = baseState([
-    {
-      id: "PROF_OK",
-      uuid: "OK-UUID-5678",
-      name: "Tiltroom App Store 2B5A87D3",
-      profileState: "ACTIVE",
-      bundleId: "BID_1",
-      certificateId: "CERT_1",
-      entitlements: {
-        "application-identifier": "TEAM.cc.yuler.tiltroom",
-        "com.apple.developer.ubiquity-kvstore-identifier": "TEAM.*",
-      },
-    },
-  ]);
-
-  const { stdout, calls } = runEnsure(state);
-  assert.match(stdout, /^uuid=OK-UUID-5678$/m);
-  assert.ok(!calls.some((c) => c.startsWith("profiles delete")));
-  assert.ok(!calls.some((c) => c.startsWith("profiles create")));
 });
 
 test("fails when newly created profile still lacks required entitlements", () => {

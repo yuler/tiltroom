@@ -32,6 +32,21 @@ trap 'rm -f "$PROFILE_PATH"' EXIT
 
 export BUNDLE_ID CERT_SERIAL ENTITLEMENTS_PATH PROFILE_TARGET_NAME
 
+entitlements_need_icloud() {
+  python3 -c '
+import os, plistlib, sys
+with open(os.environ["ENTITLEMENTS_PATH"], "rb") as f:
+    want = plistlib.load(f)
+icloud_keys = {
+    "com.apple.developer.ubiquity-kvstore-identifier",
+    "com.apple.developer.icloud-services",
+    "com.apple.developer.icloud-container-identifiers",
+    "com.apple.developer.ubiquity-container-identifiers",
+}
+sys.exit(0 if any(k in want for k in icloud_keys) else 1)
+'
+}
+
 profile_missing_entitlements() {
   local profile_info="$1"
   if [[ -z "$ENTITLEMENTS_PATH" ]]; then
@@ -72,6 +87,21 @@ if [[ -z "$BUNDLE_RES_ID" ]]; then
 fi
 
 if [[ -n "$ENTITLEMENTS_PATH" ]]; then
+  if entitlements_need_icloud; then
+    HAS_ICLOUD="$(asc bundle-ids capabilities list --bundle "$BUNDLE_RES_ID" --paginate --output json | python3 -c '
+import json, sys
+caps = json.load(sys.stdin).get("data", [])
+print("yes" if any(c.get("attributes", {}).get("capabilityType") == "ICLOUD" for c in caps) else "no")
+')"
+    if [[ "$HAS_ICLOUD" != "yes" ]]; then
+      echo "Enabling ICLOUD (XCODE_6) capability for $BUNDLE_ID..." >&2
+      asc bundle-ids capabilities add \
+        --bundle "$BUNDLE_RES_ID" \
+        --capability ICLOUD \
+        --settings '[{"key":"ICLOUD_VERSION","options":[{"key":"XCODE_6","enabled":true}]}]' \
+        --if-exists skip >&2
+    fi
+  fi
   echo "Reconciling capabilities for $BUNDLE_ID from $ENTITLEMENTS_PATH..." >&2
   asc bundle-ids capabilities reconcile apply \
     --bundle "$BUNDLE_RES_ID" \
