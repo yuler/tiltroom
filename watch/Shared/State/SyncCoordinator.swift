@@ -12,6 +12,7 @@ public final class SyncCoordinator: ObservableObject {
 
     private let watchSettingsStore: WatchSettingsStore
     private let lastReplayGuideKey = "cc.yuler.tiltroom.lastReplayWatchGuideToken"
+    private let sentReplayGuideKey = "cc.yuler.tiltroom.sentReplayWatchGuideToken"
     private let defaults: UserDefaults
     private var cancellables: Set<AnyCancellable> = []
     private var isStarted = false
@@ -71,6 +72,34 @@ public final class SyncCoordinator: ObservableObject {
         isStarted = true
         cloudSync.start()
         watchBridge.start()
+        publishLocalProgressToCloud()
+    }
+
+    /// Publish progress that has never been uploaded, and write back a merge when
+    /// this device holds records the cloud snapshot does not yet contain.
+    private func publishLocalProgressToCloud() {
+        guard let game = boundGame else { return }
+        if let remote = cloudSync.currentSnapshot() {
+            handleRemoteProgress(remote, propagateToCloud: true, propagateToWatch: false)
+        } else {
+            cloudSync.push(ProgressSyncSnapshot(from: game.progress))
+        }
+    }
+
+    private var sentReplayGuideToken: TimeInterval? {
+        let token = defaults.double(forKey: sentReplayGuideKey)
+        return token > 0 ? token : nil
+    }
+
+    private func makeWatchPayload(
+        progress: ProgressSyncSnapshot?,
+        watchSettings settings: WatchSettingsEnvelope?
+    ) -> WatchSyncPayload {
+        WatchSyncPayload(
+            progress: progress,
+            watchSettings: settings,
+            replayWatchGuideToken: sentReplayGuideToken
+        )
     }
 
     // MARK: - iPhone Companion -> Watch Controls
@@ -82,7 +111,7 @@ public final class SyncCoordinator: ObservableObject {
         watchSettings = updated
         watchSettingsStore.save(updated)
 
-        let payload = WatchSyncPayload(
+        let payload = makeWatchPayload(
             progress: boundGame.map { ProgressSyncSnapshot(from: $0.progress) },
             watchSettings: updated
         )
@@ -91,10 +120,10 @@ public final class SyncCoordinator: ObservableObject {
 
     public func sendReplayWatchGuide() {
         let token = Date().timeIntervalSince1970
-        let payload = WatchSyncPayload(
+        defaults.set(token, forKey: sentReplayGuideKey)
+        let payload = makeWatchPayload(
             progress: boundGame.map { ProgressSyncSnapshot(from: $0.progress) },
-            watchSettings: watchSettings,
-            replayWatchGuideToken: token
+            watchSettings: watchSettings.updatedAt > 0 ? watchSettings : nil
         )
         watchBridge.send(payload)
     }
@@ -105,17 +134,10 @@ public final class SyncCoordinator: ObservableObject {
         let snapshot = ProgressSyncSnapshot(from: progress)
         cloudSync.push(snapshot)
 
-        #if os(watchOS)
-        let payload = WatchSyncPayload(
+        let payload = makeWatchPayload(
             progress: snapshot,
             watchSettings: watchSettings.updatedAt > 0 ? watchSettings : nil
         )
-        #else
-        let payload = WatchSyncPayload(
-            progress: snapshot,
-            watchSettings: watchSettings.updatedAt > 0 ? watchSettings : nil
-        )
-        #endif
         watchBridge.send(payload)
     }
 
@@ -124,7 +146,7 @@ public final class SyncCoordinator: ObservableObject {
         watchSettings = envelope
         watchSettingsStore.save(envelope)
 
-        let payload = WatchSyncPayload(
+        let payload = makeWatchPayload(
             progress: boundGame.map { ProgressSyncSnapshot(from: $0.progress) },
             watchSettings: envelope
         )
@@ -141,7 +163,7 @@ public final class SyncCoordinator: ObservableObject {
             watchSettingsStore.save(envelope)
         }
         #endif
-        let payload = WatchSyncPayload(
+        let payload = makeWatchPayload(
             progress: snapshot,
             watchSettings: watchSettings.updatedAt > 0 ? watchSettings : nil
         )
@@ -193,14 +215,15 @@ public final class SyncCoordinator: ObservableObject {
         }
 
         let mergedSnapshot = ProgressSyncSnapshot(from: merged)
-        if propagateToCloud && mergedSnapshot != remote {
-            cloudSync.push(mergedSnapshot)
-        } else if propagateToCloud {
+        // Write the merge back whenever iCloud is missing part of it, including when
+        // the incoming snapshot itself came from iCloud. Otherwise a union computed
+        // here stays on this device until the next local change.
+        if propagateToCloud || mergedSnapshot != remote {
             cloudSync.push(mergedSnapshot)
         }
         if propagateToWatch {
             watchBridge.send(
-                WatchSyncPayload(
+                makeWatchPayload(
                     progress: mergedSnapshot,
                     watchSettings: watchSettings.updatedAt > 0 ? watchSettings : nil
                 )

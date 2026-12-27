@@ -33,6 +33,11 @@ public final class CloudKVSSync {
         pullLatest()
     }
 
+    public func currentSnapshot() -> ProgressSyncSnapshot? {
+        guard let data = store.data(forKey: progressKey) else { return nil }
+        return try? JSONDecoder().decode(ProgressSyncSnapshot.self, from: data)
+    }
+
     public func pullLatest() {
         guard let data = store.data(forKey: progressKey),
               let snapshot = try? JSONDecoder().decode(ProgressSyncSnapshot.self, from: data) else {

@@ -239,7 +239,6 @@ public final class GameController: ObservableObject {
         } else {
             progress.bestMovesByLevelId[id] = moves
         }
-        progress.currentLevelUpdatedAt = Date().timeIntervalSince1970
         persistLocalProgress()
     }
 

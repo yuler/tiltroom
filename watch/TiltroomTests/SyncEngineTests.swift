@@ -134,11 +134,11 @@ final class SyncEngineTests: XCTestCase {
 
         let landscapeRight = TiltMapper.screenGravity(gx: 0.4, gy: -0.3, orientation: .landscapeRight)
         XCTAssertEqual(landscapeRight.x, 0.3, accuracy: 1e-6)
-        XCTAssertEqual(landscapeRight.y, 0.4, accuracy: 1e-6)
+        XCTAssertEqual(landscapeRight.y, -0.4, accuracy: 1e-6)
 
         let landscapeLeft = TiltMapper.screenGravity(gx: 0.4, gy: -0.3, orientation: .landscapeLeft)
         XCTAssertEqual(landscapeLeft.x, -0.3, accuracy: 1e-6)
-        XCTAssertEqual(landscapeLeft.y, -0.4, accuracy: 1e-6)
+        XCTAssertEqual(landscapeLeft.y, 0.4, accuracy: 1e-6)
     }
 
     func testLegacyAppSettingsAndProgressDecodeCleanly() throws {

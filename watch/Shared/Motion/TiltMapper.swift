@@ -69,9 +69,9 @@ public struct TiltMapper: Sendable {
         case .portraitUpsideDown:
             return (-gx, gy)
         case .landscapeRight:
-            return (-gy, gx)
+            return (-gy, -gx)
         case .landscapeLeft:
-            return (gy, -gx)
+            return (gy, gx)
         }
     }
 
