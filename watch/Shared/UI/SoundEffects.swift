@@ -47,7 +47,7 @@ public struct SfxToneStep: Equatable, Sendable {
 }
 
 public enum SfxSynth {
-    private static let masterGain: Double = 2.5
+    private static let masterGain: Double = 6.0
 
     public static func steps(for cue: SfxCue) -> [SfxToneStep] {
         switch cue {
@@ -147,6 +147,8 @@ public enum SfxSynth {
 
 @MainActor
 public enum SoundEffects {
+    public static let preferredSessionCategory: AVAudioSession.Category = .playback
+    public static let preferredSessionOptions: AVAudioSession.CategoryOptions = [.mixWithOthers]
     public static var isEnabled: Bool = true
     private static let player = SfxAudioPlayer()
 
@@ -163,18 +165,29 @@ private final class SfxAudioPlayer {
     private let playerNode = AVAudioPlayerNode()
     private var format: AVAudioFormat?
     private var buffers: [SfxCue: AVAudioPCMBuffer] = [:]
+    private var isNodeAttached = false
     private var isConfigured = false
-    private var isUnavailable = false
+    private var needsReconfigure = false
+    private var observers: [NSObjectProtocol] = []
+
+    init() {
+        registerNotifications()
+    }
 
     func play(_ cue: SfxCue) {
-        guard !isUnavailable else { return }
-        if !isConfigured {
+        if !isConfigured || needsReconfigure {
             configure()
         }
         guard isConfigured, let buffer = buffer(for: cue) else { return }
 
         do {
             if !engine.isRunning {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(
+                    SoundEffects.preferredSessionCategory,
+                    options: SoundEffects.preferredSessionOptions
+                )
+                try session.setActive(true)
                 try engine.start()
             }
             playerNode.scheduleBuffer(buffer, at: nil, options: .interrupts)
@@ -182,29 +195,93 @@ private final class SfxAudioPlayer {
                 playerNode.play()
             }
         } catch {
-            // Audio hardware may be unavailable (e.g. headless CI simulator); fail silently.
+            // Audio hardware may be unavailable or temporarily interrupted; retry on next cue.
+            needsReconfigure = true
         }
+    }
+
+    private func registerNotifications() {
+        let center = NotificationCenter.default
+
+        let configObserver = center.addObserver(
+            forName: .AVAudioEngineConfigurationChange,
+            object: engine,
+            queue: nil
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.markNeedsReconfigure()
+            }
+        }
+
+        let interruptionObserver = center.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] notification in
+            let rawType = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            let interruptionType = rawType.flatMap(AVAudioSession.InterruptionType.init(rawValue:))
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                switch interruptionType {
+                case .began:
+                    self.playerNode.stop()
+                    self.engine.pause()
+                    self.needsReconfigure = true
+                case .ended:
+                    self.needsReconfigure = true
+                case .none:
+                    break
+                @unknown default:
+                    self.needsReconfigure = true
+                }
+            }
+        }
+
+        observers = [configObserver, interruptionObserver]
+    }
+
+    private func markNeedsReconfigure() {
+        playerNode.stop()
+        if engine.isRunning {
+            engine.stop()
+        }
+        needsReconfigure = true
     }
 
     private func configure() {
         guard let monoFormat = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else {
-            isUnavailable = true
+            isConfigured = false
             return
         }
 
         do {
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.ambient, options: [.mixWithOthers])
+            try session.setCategory(
+                SoundEffects.preferredSessionCategory,
+                options: SoundEffects.preferredSessionOptions
+            )
             try session.setActive(true)
 
-            engine.attach(playerNode)
+            if engine.isRunning {
+                engine.stop()
+            }
+            if !isNodeAttached {
+                engine.attach(playerNode)
+                isNodeAttached = true
+            } else {
+                engine.disconnectNodeOutput(playerNode)
+            }
             engine.connect(playerNode, to: engine.mainMixerNode, format: monoFormat)
+            engine.prepare()
             try engine.start()
 
             format = monoFormat
             isConfigured = true
+            needsReconfigure = false
         } catch {
-            isUnavailable = true
+            // Audio hardware may be unavailable (e.g. headless CI simulator); retry on next cue.
+            isConfigured = false
+            needsReconfigure = true
         }
     }
 
